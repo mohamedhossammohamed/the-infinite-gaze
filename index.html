@@ -2028,7 +2028,7 @@
           if (!levelData) continue;
 
           const lvlScreenScale = tr.scale * worldScale;
-          if (lvlScreenScale < 0.25) {
+          if (lvlScreenScale < 0.15) {
             culledCount += levelData.strokes.length;
             continue;
           }
@@ -2047,9 +2047,9 @@
             continue;
           }
 
-          // Smooth sub-pixel paper mask fade so nested portraits never snap on or off
+          // Smooth sub-pixel paper mask fade (100% solid for all visible nested levels down to <1px)
           if (li > 0) {
-            const maskAlpha = smoothstep(0.35, 1.8, lvlScreenScale);
+            const maskAlpha = smoothstep(0.18, 0.65, lvlScreenScale);
             if (maskAlpha > 0.01) {
               targetCtx.save();
               targetCtx.globalAlpha = maskAlpha;
@@ -2067,13 +2067,13 @@
             }
           }
 
-          // Continuous sub-pixel optical integration (zero hard pop-in or pop-out at any zoom speed!)
-          const tier0Vis = smoothstep(0.25, 1.2, lvlScreenScale);
-          const tier1Vis = smoothstep(0.6, 3.5, lvlScreenScale);
-          const tier2Vis = smoothstep(1.2, 6.5, lvlScreenScale);
+          // Full-opacity rendering 4+ levels deep: transitions only occur at sub-pixel scale (<1px)
+          const tier0Vis = smoothstep(0.15, 0.55, lvlScreenScale);
+          const tier1Vis = smoothstep(0.30, 1.10, lvlScreenScale);
+          const tier2Vis = smoothstep(0.90, 3.00, lvlScreenScale);
           const tierAlpha = [tier0Vis, tier1Vis, tier2Vis];
 
-          const minPxW = isExport ? 0.90 : 0.36;
+          const minPxW = isExport ? 0.90 : Math.min(0.48, Math.max(0.20, lvlScreenScale * 0.012));
           const contrastBoost = theme.needsHalo ? 1.15 : 1.0;
 
           if (useBatched) {
@@ -2084,18 +2084,12 @@
             for (let bi = 0; bi < buckets.length; bi++) {
               const b = buckets[bi];
               const tVis = tierAlpha[b.tier];
-              if (tVis <= 0.004) {
+              if (tVis <= 0.005) {
                 culledCount += b.segs.length + b.quads.length + b.polys.length;
                 continue;
               }
               const pxW = b.w * lvlScreenScale;
-              // Optical area conservation: below minPxW, attenuate alpha smoothly down to < 1/255 before culling
-              const subPxCoverage = isExport ? 1.0 : Math.min(1.0, pxW / minPxW);
-              const effAlpha = clamp(b.alpha * tVis * subPxCoverage * contrastBoost, 0, 1);
-              if (effAlpha < 0.004) {
-                culledCount += b.segs.length + b.quads.length + b.polys.length;
-                continue;
-              }
+              const effAlpha = clamp(b.alpha * tVis * contrastBoost, 0, 1);
 
               let hasPath = false;
               targetCtx.beginPath();
@@ -2165,17 +2159,12 @@
                 continue;
               }
               const tVis = tierAlpha[s.tier];
-              if (tVis <= 0.004) {
+              if (tVis <= 0.005) {
                 culledCount++;
                 continue;
               }
               const pxW = s.w * lvlScreenScale;
-              const subPxCoverage = Math.min(1.0, pxW / minPxW);
-              const effAlpha = clamp(s.alpha * tVis * subPxCoverage * contrastBoost, 0, 1);
-              if (effAlpha < 0.004) {
-                culledCount++;
-                continue;
-              }
+              const effAlpha = clamp(s.alpha * tVis * contrastBoost, 0, 1);
 
               visibleCount++;
               targetCtx.strokeStyle = inkColor;
