@@ -33,11 +33,12 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: var(--bg-stage);
       color: var(--ui-text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      touch-action: none;
+      overscroll-behavior: none;
     }
 
     /* Fullscreen interactive artwork canvas */
@@ -46,6 +47,7 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none;
     }
 
     #artCanvas:active {
@@ -98,6 +100,10 @@
     }
 
     /* Subtle scrollbar inside studio drawer */
+    .drawer-scroll {
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
     .drawer-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -118,14 +124,14 @@
     }
   </style>
 </head>
-<body class="select-none flex w-screen h-screen overflow-hidden bg-[#141312]">
+<body class="select-none flex w-screen h-[100dvh] overflow-hidden bg-[#141312]">
   <!-- Main Interactive Canvas Stage (Resizes cleanly alongside retractable sidebar — never covered!) -->
   <main id="canvasStage" class="relative flex-1 min-w-0 h-full overflow-hidden">
     <canvas id="artCanvas" aria-label="Recursive infinite-zoom contour portrait artwork"></canvas>
 
     <!-- Top Minimal Status Pill (Stage & Stroke Telemetry) -->
     <header class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-2">
-      <div class="studio-glass pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2.5 max-w-full">
+      <div class="studio-glass pointer-events-auto rounded-full px-3 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-2 min-w-0">
         <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0 transition-colors"></span>
         <span id="stageLabel" class="font-mono-tech text-[11px] sm:text-xs tracking-wide text-stone-200 truncate">
           CINEMATIC ZOOM IN · L0 · INFINITE ILLUSION
@@ -150,7 +156,7 @@
     </header>
 
     <!-- Bottom Motion & Speed Presets Dock (Always accessible inside stage) -->
-    <nav class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1.5rem)]">
+    <nav class="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-1.25rem)]">
       <div class="studio-glass rounded-full p-1.5 flex items-center gap-1 sm:gap-1.5 overflow-x-auto">
         <!-- Mode Toggle: Free Scroll vs Infinite Loop -->
         <div class="flex items-center bg-white/5 rounded-full p-0.5 border border-white/10 shrink-0">
@@ -212,8 +218,8 @@
     </div>
   </main>
 
-  <!-- Retractable Side Settings Panel (Sits cleanly beside canvas without overlapping it!) -->
-  <aside id="studioDrawer" class="relative z-30 h-full shrink-0 bg-[#181715] border-l border-white/10 transition-[width] duration-300 ease-out overflow-hidden flex flex-col w-[308px] opacity-100">
+  <!-- Retractable Side Settings Panel (Retracted by default on mobile; non-overlapping split-pane on desktop) -->
+  <aside id="studioDrawer" class="fixed inset-y-0 right-0 md:relative z-30 h-full shrink-0 bg-[#181715] border-l-0 border-white/10 transition-[width,opacity] duration-300 ease-out overflow-hidden flex flex-col w-0 opacity-0 pointer-events-none shadow-2xl md:shadow-none">
     <div class="w-[308px] h-full flex flex-col">
       <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
         <div>
@@ -1862,15 +1868,20 @@
       const stageEl = document.getElementById('canvasStage');
       const ctx = canvas.getContext('2d', { alpha: false });
 
+      function getTargetDpr() {
+        const maxDpr = window.innerWidth < 768 ? 2.0 : 3.0;
+        return Math.min(Math.max(window.devicePixelRatio || 1, 1.5), maxDpr);
+      }
+
       let viewW = stageEl ? stageEl.clientWidth : window.innerWidth;
       let viewH = stageEl ? stageEl.clientHeight : window.innerHeight;
-      let dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3.0);
+      let dpr = getTargetDpr();
 
       function resizeCanvas() {
         const rect = stageEl ? stageEl.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
-        viewW = Math.max(240, Math.round(rect.width));
-        viewH = Math.max(240, Math.round(rect.height));
-        dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 3.0);
+        viewW = Math.max(240, Math.round(rect.width || window.innerWidth));
+        viewH = Math.max(240, Math.round(rect.height || window.innerHeight));
+        dpr = getTargetDpr();
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         canvas.style.width = viewW + 'px';
@@ -2517,7 +2528,10 @@
       let initialPinchDist = 0;
 
       canvas.addEventListener('pointerdown', (e) => {
-        canvas.setPointerCapture(e.pointerId);
+        if (drawerOpen && window.innerWidth < 768) {
+          setDrawer(false);
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
         if (state.cameraMode === 'cinematic') {
@@ -3042,6 +3056,10 @@
       // 11. BOOTSTRAP ON WINDOW LOAD
       // =========================================================================
       window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', resizeCanvas);
+      }
       if (typeof ResizeObserver !== 'undefined' && stageEl) {
         new ResizeObserver(() => resizeCanvas()).observe(stageEl);
       }
@@ -3081,9 +3099,10 @@
         requestAnimationFrame(animate);
       }
 
-      if (document.readyState === 'complete') {
+      if (document.readyState !== 'loading') {
         startApp();
       } else {
+        document.addEventListener('DOMContentLoaded', startApp);
         window.addEventListener('load', startApp);
       }
     })();
