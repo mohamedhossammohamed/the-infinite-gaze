@@ -1,15 +1,15 @@
 # The Infinite Gaze
 
-Interactive recursive self-portrait rendered procedurally from mixed calligraphic contours and discrete short engraving strokes.
+Interactive recursive feminine portrait crafted procedurally from jagged hand-inked contours and discrete short strides.
 
 **Live Demo:** https://mohamedhossammohamed.github.io/the-infinite-gaze/
 
 ## Features
 
-- **Infinite Floating-Origin Recursion:** Zoom seamlessly inward through alternating left/right eye portals or outward to parent levels (`L-∞ ↔ L+∞`) with zero floating-point drift and automatic off-screen stroke pruning.
-- **Engraving & Chiaroscuro Engine:** Multi-pass sculptural contours, 3D surface-normal directional hatching, cross-hatching, and curved hair/lash strokes with adjustable studio light angle, stroke density (`50%–180%`), and organic sketch energy.
+- **Unbroken Infinite Recursion:** Zoom seamlessly inward through alternating left/right eye portals or outward to parent levels (`L-∞ ↔ L+∞`) with an `11`-level pre-generated buffer (`L-3..L+7`), zero premature fade-outs, and automatic off-screen stroke pruning.
+- **Jagged-Stride Engraving Engine:** Pure feminine facial contours, sculpted lips, winged eyelashes, and 3D surface-normal directional hatching rendered from authentic jagged nib strides with adjustable studio light angle, stroke density (`50%–180%`), and organic sketch energy.
 - **Free Explore & Cinematic Loop:** Pan, pinch/scroll to zoom, tap the recursive eye socket to dive inward, or toggle Cinematic mode for an eased eye-focus loop in either direction.
-- **Atelier Controls & Print Export:** Switch between curated print editions (*Archival Ivory*, *Gallery Pure*, *Noir Bone Ink*, *Riso Indigo*) or pick any custom background color with automatic high-contrast ink adaptation, customize poster typography, and export print-ready `2400×3200` PNG or layered Vector SVG.
+- **Atelier Controls & High-Res Print Export:** Switch between curated print editions (*Archival Ivory*, *Gallery Pure*, *Noir Bone Ink*, *Riso Indigo*) or pick any custom background color with automatic high-contrast ink adaptation, customize poster typography, and export `3600×4800` Print PNG or layered Vector SVG.
 
 ## Controls
 
