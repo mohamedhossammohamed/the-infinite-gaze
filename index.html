@@ -1,0 +1,2919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="The Infinite Gaze — Interactive recursive mixed-line and discrete short-line engraving self-portrait." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141312'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='12' fill='none' stroke='%23e6d5b8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7.5' fill='%23e6d5b8'/%3E%3Ccircle cx='35' cy='29' r='2.3' fill='%23141312'/%3E%3C/svg%3E" />
+  <title>The Infinite Gaze — Mixed &amp; Discrete Line Self-Portrait</title>
+  <!-- Tailwind CSS for responsive studio UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial & Monospace Typography for Promotional Poster Mode -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-stage: #141312;
+      --ui-surface: rgba(24, 23, 21, 0.86);
+      --ui-border: rgba(255, 255, 255, 0.11);
+      --ui-text: #f3f0ea;
+      --ui-muted: #a6a095;
+      --ui-accent: #e6d5b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-stage);
+      color: var(--ui-text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+    }
+
+    /* Fullscreen interactive artwork canvas */
+    #artCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #artCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Frosted glass studio panels */
+    .studio-glass {
+      background: var(--ui-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--ui-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ui-accent);
+      border: 2px solid #181715;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--ui-accent);
+      border: 2px solid #181715;
+      cursor: pointer;
+    }
+
+    /* Subtle scrollbar inside studio drawer */
+    .drawer-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .drawer-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .drawer-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="select-none">
+  <!-- Main Interactive Canvas Stage -->
+  <canvas id="artCanvas" aria-label="Recursive mixed-line and discrete short-line self-portrait artwork"></canvas>
+
+  <!-- Top Minimal Status Pill (Stage & Stroke Telemetry) -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none gap-2">
+    <div class="studio-glass pointer-events-auto rounded-full px-3.5 py-2 flex items-center gap-2.5 max-w-full">
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 transition-colors"></span>
+      <span id="stageLabel" class="font-mono-tech text-[11px] sm:text-xs tracking-wide text-stone-200 truncate">
+        FREE EXPLORE · L0 · INFINITE RECURSION
+      </span>
+      <span id="strokeCounter" class="hidden md:inline-block font-mono-tech text-[11px] text-stone-400 border-l border-white/15 pl-2.5 whitespace-nowrap">
+        0 VISIBLE · 0 PRUNED
+      </span>
+    </div>
+
+    <!-- Quick Zoom & Origin Controls -->
+    <div class="studio-glass pointer-events-auto rounded-full p-1 flex items-center gap-0.5 shrink-0">
+      <button id="zoomOutBtn" title="Zoom Out (Infinite)" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-200 hover:bg-white/10 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14"/></svg>
+      </button>
+      <button id="resetViewBtn" title="Return to Level 0 Origin" class="px-2.5 h-8 rounded-full font-mono-tech text-[11px] text-amber-200 hover:bg-white/10 active:scale-95 transition whitespace-nowrap">
+        L0 · 1.0×
+      </button>
+      <button id="zoomInBtn" title="Zoom In (Infinite)" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-200 hover:bg-white/10 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Collapsible Art Direction Studio Drawer -->
+  <aside id="studioDrawer" class="fixed right-3 bottom-20 sm:bottom-20 z-30 w-[calc(100vw-1.5rem)] max-w-sm max-h-[70dvh] studio-glass rounded-2xl overflow-hidden transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-semibold tracking-tight text-stone-100">Atelier Controls</h2>
+        <p class="text-[11px] text-stone-400">Infinite camera, light, density &amp; print layout</p>
+      </div>
+      <button id="closeDrawerBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-white hover:bg-white/10 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="p-4 space-y-4 overflow-y-auto max-h-[calc(70dvh-3.75rem)] drawer-scroll">
+      <!-- Infinite Camera & Cinematic Choreography -->
+      <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-300">Infinite Camera</span>
+          <span id="bufferBadge" class="text-[10px] font-mono-tech text-emerald-300/90">BUF L-2..L+5</span>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="drawerFreeBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-200/60 bg-amber-200/15 text-amber-200">
+            Free Explore
+          </button>
+          <button id="drawerCineBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-white/10 bg-white/5 text-stone-300 hover:bg-white/10">
+            Cinematic Loop
+          </button>
+        </div>
+
+        <!-- Cinematic Direction Selector -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="cineDirInBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-amber-200/60 bg-white/10 text-stone-100">
+            ↓ Zoom In (L∞)
+          </button>
+          <button id="cineDirOutBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-white/10 bg-white/5 text-stone-400 hover:bg-white/10">
+            ↑ Zoom Out (L-∞)
+          </button>
+        </div>
+
+        <!-- Editable Cinematic Speed Slider -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="cineSpeedSlider" class="text-[10px] font-mono-tech uppercase tracking-wider text-stone-400">Cinematic Speed</label>
+            <span id="cineSpeedVal" class="text-xs font-mono-tech text-amber-200">0.55×</span>
+          </div>
+          <input id="cineSpeedSlider" type="range" min="10" max="240" step="5" value="55" />
+        </div>
+
+        <!-- Cinematic Breathing / Eye Focus Cadence Slider -->
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="cineBreathSlider" class="text-[10px] font-mono-tech uppercase tracking-wider text-stone-400">Eye-Focus Savor &amp; Arc</label>
+            <span id="cineBreathVal" class="text-xs font-mono-tech text-amber-200">55%</span>
+          </div>
+          <input id="cineBreathSlider" type="range" min="0" max="100" step="5" value="55" />
+        </div>
+      </div>
+
+      <!-- Edition / Paper & Ink Palette -->
+      <div>
+        <label class="block text-[11px] font-mono-tech uppercase tracking-wider text-stone-400 mb-2">Print Edition</label>
+        <div class="grid grid-cols-2 gap-2" id="themeButtons">
+          <button data-theme="archival" class="theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-amber-200/60 bg-white/10 text-stone-100">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#f4efe4] border border-stone-800 shrink-0"></span>
+            Archival Ivory
+          </button>
+          <button data-theme="gallery" class="theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-white/10 bg-white/5 text-stone-300 hover:bg-white/10">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#ffffff] border border-black shrink-0"></span>
+            Gallery Pure
+          </button>
+          <button data-theme="noir" class="theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-white/10 bg-white/5 text-stone-300 hover:bg-white/10">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#121211] border border-amber-200 shrink-0"></span>
+            Noir Bone Ink
+          </button>
+          <button data-theme="riso" class="theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-white/10 bg-white/5 text-stone-300 hover:bg-white/10">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#1a2b56] border border-[#f5f0e6] shrink-0"></span>
+            Riso Indigo
+          </button>
+        </div>
+
+        <!-- Any-Background Color Picker with Automatic High-Contrast Ink -->
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <input id="customBgPicker" type="color" value="#f4efe4" title="Pick any background color — ink auto-adjusts for contrast" class="w-7 h-7 rounded-lg cursor-pointer bg-transparent border border-white/25 p-0.5 shrink-0" />
+            <div class="min-w-0">
+              <div class="text-[11px] font-medium text-stone-200 truncate">Any Background</div>
+              <div id="contrastBadge" class="text-[10px] font-mono-tech text-emerald-300/90 truncate">16.3:1 AUTO CONTRAST</div>
+            </div>
+          </div>
+          <button id="resetBgBtn" class="hidden px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[10px] font-mono-tech text-stone-300 shrink-0 transition">
+            Preset
+          </button>
+        </div>
+      </div>
+
+      <!-- Light Angle Slider -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="lightSlider" class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-400">Studio Light Angle</label>
+          <span id="lightVal" class="text-xs font-mono-tech text-amber-200">-38°</span>
+        </div>
+        <input id="lightSlider" type="range" min="-150" max="150" step="2" value="-38" />
+      </div>
+
+      <!-- Discrete Line Density / Strides Per Inch Slider -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="densitySlider" class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-400">Strides Per Inch (Density)</label>
+          <span id="densityVal" class="text-xs font-mono-tech text-amber-200">100%</span>
+        </div>
+        <input id="densitySlider" type="range" min="50" max="180" step="5" value="100" />
+      </div>
+
+      <!-- Hand Soul / Expressiveness Slider -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="soulSlider" class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-400">Sketch Soul &amp; Organic Energy</label>
+          <span id="soulVal" class="text-xs font-mono-tech text-amber-200">65%</span>
+        </div>
+        <input id="soulSlider" type="range" min="15" max="125" step="5" value="65" />
+      </div>
+
+      <!-- Stride Progress Scrubber -->
+      <div>
+        <div class="flex justify-between items-center mb-1.5">
+          <label for="progressSlider" class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-400">Stride-by-Stride Scrub</label>
+          <span id="progressVal" class="text-xs font-mono-tech text-amber-200">100%</span>
+        </div>
+        <input id="progressSlider" type="range" min="0" max="1000" step="1" value="1000" />
+      </div>
+
+      <!-- Promotional Poster Layout & Editable Typography -->
+      <div class="pt-2 border-t border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-stone-200">Promotional Poster Frame</span>
+          <button id="posterToggle" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-amber-200/80 transition">
+            <span id="posterKnob" class="inline-block h-4 w-4 transform rounded-full bg-stone-950 transition translate-x-6"></span>
+          </button>
+        </div>
+
+        <div id="posterMetaInputs" class="space-y-2">
+          <div>
+            <label for="titleInput" class="block text-[10px] font-mono-tech uppercase tracking-wider text-stone-400 mb-1">Poster Headline</label>
+            <input id="titleInput" type="text" value="THE INFINITE GAZE" maxlength="36" class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-200/70" />
+          </div>
+          <div>
+            <label for="subtitleInput" class="block text-[10px] font-mono-tech uppercase tracking-wider text-stone-400 mb-1">Edition Credit / Tagline</label>
+            <input id="subtitleInput" type="text" value="RECURSIVE SELF-PORTRAIT · MIXED &amp; DISCRETE INK LINES" maxlength="64" class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-amber-200/70" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="pt-2 border-t border-white/10 grid grid-cols-2 gap-2">
+        <button id="exportPngBtn" class="px-3 py-2.5 rounded-xl bg-amber-200 text-stone-950 font-semibold text-xs hover:bg-amber-100 active:scale-95 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          Print PNG
+        </button>
+        <button id="exportSvgBtn" class="px-3 py-2.5 rounded-xl bg-white/10 border border-white/15 text-stone-100 font-semibold text-xs hover:bg-white/15 active:scale-95 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Vector SVG
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Floating Action Dock -->
+  <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)]">
+    <div class="studio-glass rounded-full p-1.5 flex items-center gap-1 sm:gap-1.5">
+      <!-- Mode Toggle: Free Explore vs Cinematic Eye-Focus -->
+      <div class="flex items-center bg-white/5 rounded-full p-0.5 border border-white/10 shrink-0">
+        <button id="modeFreeBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-200 text-stone-950 transition whitespace-nowrap">
+          Free
+        </button>
+        <button id="modeCineBtn" class="px-3 py-1.5 rounded-full text-xs font-semibold text-stone-300 hover:text-white transition whitespace-nowrap">
+          Cinematic
+        </button>
+      </div>
+
+      <!-- Free Mode Controls (Infinite Step Out/In + Stride Replay) -->
+      <div id="freeDockGroup" class="flex items-center gap-1">
+        <button id="stepOutBtn" title="Glide Outward 1 Face" class="px-2.5 py-2 rounded-full bg-white/10 text-stone-200 font-mono-tech text-[11px] hover:bg-white/15 active:scale-95 transition whitespace-nowrap">
+          ← Out
+        </button>
+        <button id="stepInBtn" title="Dive Inward 1 Eye" class="px-2.5 py-2 rounded-full bg-white/10 text-stone-200 font-mono-tech text-[11px] hover:bg-white/15 active:scale-95 transition whitespace-nowrap">
+          In →
+        </button>
+        <button id="replayBtn" class="px-3 py-2 rounded-full bg-white/10 text-amber-200 font-semibold text-xs flex items-center gap-1.5 hover:bg-white/15 active:scale-95 transition whitespace-nowrap">
+          <svg id="replayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span id="replayText" class="hidden sm:inline">Stride</span>
+        </button>
+      </div>
+
+      <!-- Cinematic Mode Controls (Play/Pause, Direction Flip, Editable Speed Quick-Cycle) -->
+      <div id="cineDockGroup" class="hidden items-center gap-1">
+        <button id="cinePlayBtn" title="Pause / Resume Cinematic" class="px-3 py-2 rounded-full bg-amber-200/20 border border-amber-200/40 text-amber-200 font-semibold text-xs flex items-center gap-1 hover:bg-amber-200/30 active:scale-95 transition whitespace-nowrap">
+          <svg id="cinePlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          <span id="cinePlayText" class="hidden sm:inline">Playing</span>
+        </button>
+        <button id="cineFlipBtn" title="Reverse Zoom Direction (In / Out)" class="px-2.5 py-2 rounded-full bg-white/10 text-stone-100 font-mono-tech text-[11px] hover:bg-white/15 active:scale-95 transition whitespace-nowrap">
+          ↓ In
+        </button>
+        <button id="cineSpeedPill" title="Cycle Speed (or adjust in Atelier)" class="px-2.5 py-2 rounded-full bg-white/10 text-amber-200 font-mono-tech text-[11px] hover:bg-white/15 active:scale-95 transition whitespace-nowrap">
+          0.55×
+        </button>
+      </div>
+
+      <!-- Open Atelier Settings -->
+      <button id="toggleDrawerBtn" class="px-3 py-2 rounded-full bg-white/10 text-stone-100 font-medium text-xs flex items-center gap-1.5 hover:bg-white/15 active:scale-95 transition whitespace-nowrap shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+        </svg>
+        <span class="hidden sm:inline">Atelier</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Non-intrusive Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 studio-glass rounded-full px-4 py-2 text-xs font-medium text-amber-200 opacity-0 pointer-events-none transition-all duration-300 -translate-y-2">
+    Exported print-ready poster!
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * THE INFINITE GAZE — Procedural Mixed-Line & Discrete Short-Line Engraving Engine
+     * ============================================================================
+     * Recursive self-portrait built from calligraphic contour passes and fine
+     * directional engraving strokes driven by an analytical 3D facial normal field:
+     *   - Sculptural broad-forehead / strong-chin silhouette
+     *   - Multi-pass chiaroscuro hatching, midtone stipple-ticks, and cross-hatching
+     *   - Bold layered eyebrows with natural hair progression & under-brow shadow
+     *   - Soulful almond real eye with curved lashes, radial iris, diagonal-core pupil,
+     *     and dual specular catchlight
+     *   - Architectural central nose with sculpted shaded tip, alar wings & bridge
+     *   - Lush dense mustache with philtrum-to-wing flow & signature stray ticks
+     *   - Alternating Recursive Eye-Portal across infinite integer levels
+     */
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. PRINT EDITION THEMES & DETERMINISTIC PRNG
+      // =========================================================================
+      const THEMES = {
+        archival: {
+          stageBg: '#141312',
+          paper: '#f4efe4',
+          paperGrain: 'rgba(62, 48, 32, 0.045)',
+          ink: '#161412',
+          inkSoft: '#4f4840',
+          rule: 'rgba(22, 20, 18, 0.22)',
+          accent: '#9e5332',
+          shadow: 'rgba(0, 0, 0, 0.58)'
+        },
+        gallery: {
+          stageBg: '#111111',
+          paper: '#ffffff',
+          paperGrain: 'rgba(0, 0, 0, 0.025)',
+          ink: '#0d0d0d',
+          inkSoft: '#525252',
+          rule: 'rgba(13, 13, 13, 0.2)',
+          accent: '#18181b',
+          shadow: 'rgba(0, 0, 0, 0.62)'
+        },
+        noir: {
+          stageBg: '#090908',
+          paper: '#141413',
+          paperGrain: 'rgba(255, 244, 224, 0.032)',
+          ink: '#efe7d6',
+          inkSoft: '#a89f8e',
+          rule: 'rgba(239, 231, 214, 0.22)',
+          accent: '#d8b47c',
+          shadow: 'rgba(0, 0, 0, 0.78)'
+        },
+        riso: {
+          stageBg: '#0f1320',
+          paper: '#f5f0e6',
+          paperGrain: 'rgba(26, 43, 86, 0.04)',
+          ink: '#1a2b56',
+          inkSoft: '#4b5b84',
+          rule: 'rgba(26, 43, 86, 0.24)',
+          accent: '#d9483b',
+          shadow: 'rgba(5, 8, 20, 0.65)'
+        }
+      };
+
+      // Deterministic Mulberry32 PRNG so each recursion level has stable organic ink character
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // =========================================================================
+      // 1B. AUTOMATIC WCAG HIGH-CONTRAST INK ENGINE (ANY BACKGROUND)
+      // =========================================================================
+      function hexToRgb(hex) {
+        const clean = String(hex || '#ffffff').replace('#', '').trim();
+        const full = clean.length === 3
+          ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
+          : clean.padEnd(6, '0').slice(0, 6);
+        const num = parseInt(full, 16);
+        return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+      }
+
+      function rgbToHex(r, g, b) {
+        const to2 = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+        return `#${to2(r)}${to2(g)}${to2(b)}`;
+      }
+
+      function relativeLuminance(rgb) {
+        const lin = rgb.map((c) => {
+          const s = c / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+      }
+
+      function contrastRatio(rgbA, rgbB) {
+        const lA = relativeLuminance(rgbA);
+        const lB = relativeLuminance(rgbB);
+        return (Math.max(lA, lB) + 0.05) / (Math.min(lA, lB) + 0.05);
+      }
+
+      function getActivePalette() {
+        const base = THEMES[state.theme] || THEMES.archival;
+        const paperHex = state.customBg || base.paper;
+        const paperRgb = hexToRgb(paperHex);
+        const bgLum = relativeLuminance(paperRgb);
+
+        let inkHex = state.customBg ? null : base.ink;
+        let inkRgb = inkHex ? hexToRgb(inkHex) : null;
+
+        if (!inkRgb || contrastRatio(paperRgb, inkRgb) < 7.5) {
+          const darkInk = bgLum < 0.36 ? [0, 0, 0] : [16, 15, 14];
+          const lightInk = bgLum > 0.12 ? [255, 255, 255] : [245, 240, 230];
+          const cDark = contrastRatio(paperRgb, darkInk);
+          const cLight = contrastRatio(paperRgb, lightInk);
+          inkRgb = cDark >= cLight ? darkInk : lightInk;
+          inkHex = rgbToHex(inkRgb[0], inkRgb[1], inkRgb[2]);
+        }
+
+        const ratio = contrastRatio(paperRgb, inkRgb);
+        const isDarkInk = relativeLuminance(inkRgb) < bgLum;
+
+        const softRgb = [
+          inkRgb[0] * 0.72 + paperRgb[0] * 0.28,
+          inkRgb[1] * 0.72 + paperRgb[1] * 0.28,
+          inkRgb[2] * 0.72 + paperRgb[2] * 0.28
+        ];
+        const inkSoft = state.customBg ? rgbToHex(softRgb[0], softRgb[1], softRgb[2]) : base.inkSoft;
+        const rule = `rgba(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]}, 0.26)`;
+        const paperGrain = `rgba(${inkRgb[0]}, ${inkRgb[1]}, ${inkRgb[2]}, ${isDarkInk ? 0.036 : 0.042})`;
+
+        const stageBg = state.customBg
+          ? (bgLum > 0.25 ? '#121211' : '#232220')
+          : base.stageBg;
+
+        const accent = state.customBg
+          ? (isDarkInk ? '#a64d2e' : '#e6c68a')
+          : base.accent;
+
+        return {
+          stageBg,
+          paper: paperHex,
+          paperGrain,
+          ink: inkHex,
+          inkSoft,
+          rule,
+          accent,
+          shadow: base.shadow,
+          contrastRatio: ratio,
+          needsHalo: ratio < 7.0,
+          haloColor: isDarkInk ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.34)',
+          cacheKey: `${state.theme}:${paperHex}:${inkHex}`
+        };
+      }
+
+      // =========================================================================
+      // 2. APPLICATION STATE, INFINITE BUFFER & CAMERA RIG
+      // =========================================================================
+      const REC_RATIO = 0.275;
+      const REC_OX = 0.43;
+      const REC_OY = -0.12;
+      const LOG_INV_RATIO = Math.log(1 / REC_RATIO);
+
+      const OUTER_BUFFER = 2;
+      const INNER_BUFFER = 5;
+
+      const state = {
+        theme: 'archival',
+        customBg: null,
+        lightAngleDeg: -38,
+        density: 1.0,
+        soul: 0.65,
+        posterMode: true,
+        title: 'THE INFINITE GAZE',
+        subtitle: 'RECURSIVE SELF-PORTRAIT · MIXED & DISCRETE INK LINES',
+
+        isPlaying: false,
+        progress: 1.0,
+        playSpeed: 0.14,
+
+        cameraMode: 'free',
+
+        anchorLevel: 0,
+        camX: 0,
+        camY: 0,
+        camZoom: 1.0,
+        targetCamX: 0,
+        targetCamY: 0,
+        targetCamZoom: 1.0,
+
+        cinePlaying: true,
+        cineDirection: 1,
+        cineSpeed: 0.55,
+        cineVelocity: 0.55,
+        cineBreath: 0.55,
+        cineU: 0.0,
+        cineBlend: 1.0,
+
+        lastVisibleStrokes: 0,
+        lastCulledStrokes: 0
+      };
+
+      let dragCamStartX = 0;
+      let dragCamStartY = 0;
+      let initialPinchZoom = 1;
+
+      const levelCache = new Map();
+      let cacheVersion = 0;
+
+      const STAGE_NAMES = [
+        'STRIDE 01 · SCULPTURAL HEAD CONTOURS',
+        'STRIDE 02 · CHIAROSCURO & DISCRETE PLANE HATCHING',
+        'STRIDE 03 · EXPRESSIVE EYEBROWS & ORBITAL DEPTH',
+        'STRIDE 04 · ARCHITECTURAL NOSE & LIGHT MODELING',
+        'STRIDE 05 · SIGNATURE MUSTACHE DENSITY',
+        'STRIDE 06 · THE SOULFUL GAZE (EYE & CATCHLIGHT)'
+      ];
+
+      function eyeSideForLevel(level) {
+        return (level & 1) === 0 ? -1 : 1;
+      }
+
+      function formatLevelLabel(level) {
+        if (level === 0) return 'L0';
+        return level > 0 ? `L+${level}` : `L${level}`;
+      }
+
+      // =========================================================================
+      // 3. INFINITE CAMERA REBASING & CINEMATIC POSE EVALUATION
+      // =========================================================================
+      function maintainFreeModeRebase() {
+        let safety = 0;
+        while (safety++ < 6) {
+          if (state.camZoom < 0.48 && state.targetCamZoom < 0.65) {
+            rebaseAnchor(-1);
+            continue;
+          }
+          const recSide = -eyeSideForLevel(state.anchorLevel);
+          const ox = recSide * REC_OX;
+          const oy = REC_OY;
+          const distToChild = Math.hypot(state.camX - ox, state.camY - oy);
+          if (state.camZoom > 2.25 && state.targetCamZoom > 2.0 && distToChild < 0.55) {
+            rebaseAnchor(1);
+            continue;
+          }
+          if (Math.hypot(state.camX, state.camY) > 1.85 && state.camZoom < 1.25 && state.targetCamZoom < 1.35) {
+            rebaseAnchor(-1);
+            continue;
+          }
+          break;
+        }
+      }
+
+      function evaluateCinematicPose(u) {
+        const k = Math.floor(u);
+        const f = u - k;
+        const breathK = state.cineBreath * 0.42;
+        const fEased = f - (breathK * Math.sin(2 * Math.PI * f)) / (2 * Math.PI);
+        const zoom = Math.pow(1 / REC_RATIO, fEased);
+        const recPow = Math.pow(REC_RATIO, fEased);
+        const g = 0.5 * (1 + Math.cos(Math.PI * fEased));
+        const w = 1 - recPow * g;
+        const recSide = -eyeSideForLevel(k);
+        const targetX = recSide * REC_OX;
+        const targetY = REC_OY;
+        const arcEnv = Math.sin(Math.PI * fEased) * recPow * state.cineBreath;
+        const arcY = -0.042 * arcEnv;
+
+        return {
+          level: k,
+          camX: targetX * w,
+          camY: targetY * w + arcY,
+          camZoom: zoom
+        };
+      }
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      function sampleCatmullRom(points, closed, subdivisions) {
+        const out = [];
+        const n = points.length;
+        if (n < 2) return points.slice();
+        const segCount = closed ? n : n - 1;
+        for (let i = 0; i < segCount; i++) {
+          const p0 = points[(i - 1 + n) % n];
+          const p1 = points[i % n];
+          const p2 = points[(i + 1) % n];
+          const p3 = points[(i + 2) % n];
+          const steps = subdivisions || 10;
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const x = 0.5 * (
+              (2 * p1[0]) +
+              (-p0[0] + p2[0]) * t +
+              (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
+              (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
+            );
+            const y = 0.5 * (
+              (2 * p1[1]) +
+              (-p0[1] + p2[1]) * t +
+              (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
+              (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
+            );
+            out.push([x, y]);
+          }
+        }
+        if (!closed) {
+          out.push(points[n - 1]);
+        } else {
+          out.push(out[0]);
+        }
+        return out;
+      }
+
+      function cubicPt(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        return [
+          mt2 * mt * p0[0] + 3 * mt2 * t * p1[0] + 3 * mt * t2 * p2[0] + t2 * t * p3[0],
+          mt2 * mt * p0[1] + 3 * mt2 * t * p1[1] + 3 * mt * t2 * p2[1] + t2 * t * p3[1]
+        ];
+      }
+
+      // =========================================================================
+      // 4. ANATOMICAL FACE GEOMETRY & ENRICHED 3D LIGHT FIELD
+      // =========================================================================
+      const HEAD_CONTROL_PTS = [
+        [0.00, -0.97],
+        [0.48, -0.94],
+        [0.80, -0.77],
+        [0.91, -0.44],
+        [0.89, -0.08],
+        [0.81,  0.30],
+        [0.67,  0.69],
+        [0.44,  0.90],
+        [0.18,  0.96],
+        [-0.18, 0.96],
+        [-0.44, 0.90],
+        [-0.67, 0.69],
+        [-0.81, 0.30],
+        [-0.89, -0.08],
+        [-0.91, -0.44],
+        [-0.80, -0.77],
+        [-0.48, -0.94]
+      ];
+
+      const HEAD_POLY = sampleCatmullRom(HEAD_CONTROL_PTS, true, 12);
+
+      function headHalfWidthAt(y) {
+        if (y <= -0.96 || y >= 0.96) return 0;
+        if (y < -0.44) {
+          const t = clamp((y - (-0.97)) / (-0.44 - (-0.97)), 0, 1);
+          return 0.91 * Math.pow(Math.sin(t * Math.PI * 0.5), 0.56);
+        } else if (y < 0.68) {
+          const t = (y - (-0.44)) / (0.68 - (-0.44));
+          return lerp(0.91, 0.68, Math.pow(t, 1.35));
+        } else {
+          const t = clamp((y - 0.68) / (0.96 - 0.68), 0, 1);
+          return 0.68 * Math.pow(Math.cos(t * Math.PI * 0.5), 0.62);
+        }
+      }
+
+      /**
+       * Enriched analytical 3D surface normal (nx, ny, nz) capturing temple hollows,
+       * orbital socket concavity, zygomatic prominence, sub-malar hollows, and chin bevel.
+       */
+      function faceSurfaceNormal(x, y) {
+        const hw = Math.max(0.08, headHalfWidthAt(y));
+        const u = clamp(x / hw, -1, 1);
+        const v = clamp(y / 0.97, -1, 1);
+
+        let nx = u * 0.85;
+        let ny = v * 0.35;
+
+        // Brow ridge overhang around y = -0.37
+        const browBand = Math.exp(-Math.pow((y + 0.36) / 0.14, 2));
+        ny += browBand * 0.25 * Math.sign(y + 0.42);
+
+        // Subtle temple concavity turning away at upper outer corners
+        const templeL = Math.exp(-(Math.pow((x + 0.76) / 0.16, 2) + Math.pow((y + 0.34) / 0.20, 2)));
+        const templeR = Math.exp(-(Math.pow((x - 0.76) / 0.16, 2) + Math.pow((y + 0.34) / 0.20, 2)));
+        nx += (templeR - templeL) * 0.22;
+
+        // Orbital socket depression framing both eyes
+        const orbL = Math.exp(-(Math.pow((x + REC_OX) / 0.26, 2) + Math.pow((y - REC_OY) / 0.18, 2)));
+        const orbR = Math.exp(-(Math.pow((x - REC_OX) / 0.26, 2) + Math.pow((y - REC_OY) / 0.18, 2)));
+        ny -= (orbL + orbR) * (y - REC_OY) * 0.75;
+        nx -= (orbL * (x + REC_OX) + orbR * (x - REC_OX)) * 0.42;
+
+        // Cheekbone (zygomatic) prominence
+        const cheekL = Math.exp(-(Math.pow((x + 0.56) / 0.23, 2) + Math.pow((y - 0.04) / 0.20, 2)));
+        const cheekR = Math.exp(-(Math.pow((x - 0.56) / 0.23, 2) + Math.pow((y - 0.04) / 0.20, 2)));
+        nx += (cheekR * (x - 0.48) + cheekL * (x + 0.48)) * 0.62;
+        ny += (cheekL + cheekR) * (y - 0.01) * 0.52;
+
+        // Sub-malar hollow below cheekbones
+        const malarL = Math.exp(-(Math.pow((x + 0.54) / 0.20, 2) + Math.pow((y - 0.28) / 0.22, 2)));
+        const malarR = Math.exp(-(Math.pow((x - 0.54) / 0.20, 2) + Math.pow((y - 0.28) / 0.22, 2)));
+        nx += (malarR - malarL) * 0.18;
+        ny += (malarL + malarR) * 0.14;
+
+        // Under-jaw & chin bevel turning downward
+        if (y > 0.62) {
+          ny += smoothstep(0.62, 0.96, y) * 0.54;
+        }
+
+        const len2 = nx * nx + ny * ny;
+        const nz = Math.sqrt(Math.max(0.08, 1.0 - Math.min(0.92, len2)));
+        const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+        return [nx * inv, ny * inv, nz * inv];
+      }
+
+      function getLightVector() {
+        const rad = (state.lightAngleDeg * Math.PI) / 180;
+        const lx = Math.sin(rad) * 0.78;
+        const ly = -0.44 - Math.cos(rad) * 0.12;
+        const lz = 0.64;
+        const inv = 1 / Math.sqrt(lx * lx + ly * ly + lz * lz);
+        return [lx * inv, ly * inv, lz * inv];
+      }
+
+      function eyeUpperY(u) {
+        const arch = Math.pow(Math.max(0, 1 - u * u), 0.72);
+        return -0.125 * arch - 0.012 * Math.sin(u * Math.PI);
+      }
+
+      function eyeLowerY(u) {
+        const bowl = Math.pow(Math.max(0, 1 - u * u), 0.85);
+        return 0.095 * bowl;
+      }
+
+      // =========================================================================
+      // 5. HIGH-DENSITY PROCEDURAL ENGRAVING PORTRAIT GENERATOR
+      // =========================================================================
+      function buildStrokeBuckets(strokes) {
+        const map = new Map();
+        for (let i = 0; i < strokes.length; i++) {
+          const s = strokes[i];
+          const wQ = Math.max(1, Math.round(s.w * 2000));
+          const aQ = Math.max(1, Math.round(s.alpha * 16));
+          const key = (s.tier << 20) | (wQ << 8) | aQ;
+          let b = map.get(key);
+          if (!b) {
+            b = {
+              tier: s.tier,
+              w: wQ / 2000,
+              alpha: aQ / 16,
+              segs: [],
+              quads: [],
+              polys: []
+            };
+            map.set(key, b);
+          }
+          if (s.type === 'seg') b.segs.push(s);
+          else if (s.type === 'quad') b.quads.push(s);
+          else b.polys.push(s);
+        }
+        return Array.from(map.values());
+      }
+
+      function generateFaceLevel(level) {
+        const levelSeed = ((level * 2654435761) ^ 0x517cc1b7) >>> 0;
+        const rng = mulberry32(levelSeed ^ (cacheVersion * 1013904223));
+        const rSigned = () => (rng() * 2 - 1);
+
+        const eyeSide = eyeSideForLevel(level);
+        const recSide = -eyeSide;
+        const lightVec = getLightVector();
+        const density = state.density;
+        const soul = state.soul;
+
+        const strokes = [];
+
+        function pushSeg(x0, y0, x1, y1, w, alpha, stage, tier) {
+          const pad = w * 0.6;
+          strokes.push({
+            type: 'seg',
+            p0: [x0, y0],
+            p1: [x1, y1],
+            w,
+            alpha: clamp(alpha, 0.05, 1.0),
+            stage,
+            tier,
+            minX: Math.min(x0, x1) - pad,
+            maxX: Math.max(x0, x1) + pad,
+            minY: Math.min(y0, y1) - pad,
+            maxY: Math.max(y0, y1) + pad
+          });
+        }
+
+        function pushQuad(x0, y0, xc, yc, x1, y1, w, alpha, stage, tier) {
+          const pad = w * 0.6;
+          strokes.push({
+            type: 'quad',
+            p0: [x0, y0],
+            pc: [xc, yc],
+            p1: [x1, y1],
+            w,
+            alpha: clamp(alpha, 0.05, 1.0),
+            stage,
+            tier,
+            minX: Math.min(x0, xc, x1) - pad,
+            maxX: Math.max(x0, xc, x1) + pad,
+            minY: Math.min(y0, yc, y1) - pad,
+            maxY: Math.max(y0, yc, y1) + pad
+          });
+        }
+
+        function pushPoly(pts, w, alpha, stage, tier) {
+          if (!pts || pts.length < 2) return;
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            const px = pts[i][0], py = pts[i][1];
+            if (px < minX) minX = px;
+            if (px > maxX) maxX = px;
+            if (py < minY) minY = py;
+            if (py > maxY) maxY = py;
+          }
+          const pad = w * 0.6;
+          strokes.push({
+            type: 'poly',
+            pts,
+            w,
+            alpha: clamp(alpha, 0.05, 1.0),
+            stage,
+            tier,
+            minX: minX - pad,
+            maxX: maxX + pad,
+            minY: minY - pad,
+            maxY: maxY + pad
+          });
+        }
+
+        function inRecursivePortal(x, y, marginScale) {
+          const rx = (x - recSide * REC_OX) / (REC_RATIO * marginScale);
+          const ry = (y - REC_OY) / (REC_RATIO * marginScale);
+          if (Math.abs(ry) > 1.02) return false;
+          const hw = headHalfWidthAt(clamp(ry, -0.95, 0.95));
+          return Math.abs(rx) < hw + 0.08;
+        }
+
+        function inRealEyeMask(x, y, pad) {
+          const ex = (x - eyeSide * REC_OX) / (0.295 + pad);
+          const ey = (y - REC_OY) / (0.165 + pad);
+          return ex * ex + ey * ey < 1.0;
+        }
+
+        // =====================================================================
+        // STRIDE 0: SCULPTURAL HEAD CONTOURS (5 CALLIGRAPHIC PASSES + FINE TICKS)
+        // =====================================================================
+        const baseHeadPts = sampleCatmullRom(HEAD_CONTROL_PTS, true, 10);
+        const headPasses = 5;
+
+        for (let pass = 0; pass < headPasses; pass++) {
+          const isPrimary = pass === 0;
+          const jitterAmp = (isPrimary ? 0.0042 : 0.012 + pass * 0.0032) * soul;
+          const phase = rng() * Math.PI * 2;
+          const freq = 2.6 + rng() * 3.8;
+
+          const chunkCount = isPrimary ? 9 : 7;
+          const step = Math.floor(baseHeadPts.length / chunkCount);
+          const startOff = Math.floor(rng() * step);
+
+          for (let c = 0; c < chunkCount; c++) {
+            if (!isPrimary && rng() < 0.16) continue;
+            const i0 = (startOff + c * step) % baseHeadPts.length;
+            const len = Math.floor(step * (isPrimary ? 1.12 : 0.68 + rng() * 0.45));
+            const arcPts = [];
+
+            for (let k = 0; k <= len; k++) {
+              const p = baseHeadPts[(i0 + k) % baseHeadPts.length];
+              const wave = Math.sin((k / Math.max(1, len)) * Math.PI * freq + phase);
+              const ox = (wave * 0.65 + rSigned() * 0.35) * jitterAmp;
+              const oy = (Math.cos((k / Math.max(1, len)) * Math.PI * freq + phase) * 0.65 + rSigned() * 0.35) * jitterAmp;
+              arcPts.push([p[0] + ox, p[1] + oy]);
+            }
+
+            const mid = arcPts[Math.floor(arcPts.length * 0.5)];
+            const nrm = faceSurfaceNormal(mid[0], mid[1]);
+            const ndotl = nrm[0] * lightVec[0] + nrm[1] * lightVec[1] + nrm[2] * lightVec[2];
+            const shadowBoost = lerp(1.24, 0.76, clamp((ndotl + 0.25) / 1.15, 0, 1));
+
+            const w = (isPrimary ? 0.0115 : Math.max(0.0042, 0.0064 - pass * 0.0006)) * shadowBoost;
+            const alpha = isPrimary ? 0.96 : (0.70 - pass * 0.11);
+            pushPoly(arcPts, w, alpha, 0, isPrimary ? 0 : 1);
+          }
+        }
+
+        // Dense, finely calibrated perimeter contour ticks turning inward along jaw/temple shadows
+        const perimeterTicks = Math.round(140 * density);
+        for (let i = 0; i < perimeterTicks; i++) {
+          const idx = Math.floor(rng() * (baseHeadPts.length - 1));
+          const p = baseHeadPts[idx];
+          const pNext = baseHeadPts[(idx + 1) % baseHeadPts.length];
+          let tx = pNext[0] - p[0];
+          let ty = pNext[1] - p[1];
+          const tLen = Math.hypot(tx, ty) || 1;
+          tx /= tLen; ty /= tLen;
+          // Inward normal pointing toward face center
+          const inX = -p[0], inY = -p[1];
+          let nx = -ty, ny = tx;
+          if (nx * inX + ny * inY < 0) { nx = -nx; ny = -ny; }
+
+          const nrm = faceSurfaceNormal(p[0], p[1]);
+          const ndotl = nrm[0] * lightVec[0] + nrm[1] * lightVec[1] + nrm[2] * lightVec[2];
+          if (ndotl > 0.64 && rng() < 0.52) continue;
+
+          const inwardShift = (0.006 + rng() * 0.022) * (ndotl < 0.15 ? 1.25 : 0.75);
+          const offN = inwardShift + rSigned() * 0.008 * soul;
+          const tickL = 0.016 + rng() * 0.036;
+          const turnIn = lerp(0.12, 0.58, clamp(0.45 - ndotl, 0, 1)) * (rng() < 0.7 ? 1 : -0.35);
+          const tilt = turnIn + rSigned() * 0.16 * soul;
+          const dx = (tx * Math.cos(tilt) + nx * Math.sin(tilt)) * tickL;
+          const dy = (ty * Math.cos(tilt) + ny * Math.sin(tilt)) * tickL;
+          const sx = p[0] + nx * offN - dx * 0.4;
+          const sy = p[1] + ny * offN - dy * 0.4;
+          pushSeg(sx, sy, sx + dx, sy + dy, 0.0024 + rng() * 0.0020, 0.42 + rng() * 0.34, 0, 1);
+        }
+
+        // =====================================================================
+        // STRIDE 1: FINE CHIAROSCURO & ANATOMICAL PLANE HATCHING (76x62 GRID)
+        // =====================================================================
+        const hatchRows = Math.round(76 * Math.sqrt(density));
+        const hatchCols = Math.round(62 * Math.sqrt(density));
+
+        for (let r = 0; r < hatchRows; r++) {
+          const yBase = lerp(-0.92, 0.92, (r + 0.5) / hatchRows);
+          const hw = headHalfWidthAt(yBase);
+          if (hw < 0.12) continue;
+
+          for (let c = 0; c < hatchCols; c++) {
+            const xBase = lerp(-hw * 0.945, hw * 0.945, (c + (r % 2) * 0.5 + 0.25) / hatchCols);
+            const x = xBase + rSigned() * 0.019;
+            const y = yBase + rSigned() * 0.018;
+
+            const curHw = headHalfWidthAt(y);
+            if (Math.abs(x) > curHw * 0.935) continue;
+
+            // Preserve crisp negative-space focal zones
+            if (inRecursivePortal(x, y, 1.12)) continue;
+            if (inRealEyeMask(x, y, 0.04)) continue;
+            if (Math.abs(x) < 0.13 && y > -0.17 && y < 0.36) continue;
+            if (Math.abs(x) < 0.43 && y > 0.52 && y < 0.74) continue;
+            if (Math.abs(x) > 0.10 && Math.abs(x) < 0.81 && y > -0.49 && y < -0.31) continue;
+
+            const nrm = faceSurfaceNormal(x, y);
+            const ndotl = nrm[0] * lightVec[0] + nrm[1] * lightVec[1] + nrm[2] * lightVec[2];
+
+            // Smooth radial anatomical tonal zones (zero rectangular cutoffs)
+            const edgeFactor = Math.pow(Math.abs(x) / Math.max(0.1, curHw), 2.1);
+            const templeHollow = 0.16 * (
+              Math.exp(-(Math.pow((x + 0.73) / 0.16, 2) + Math.pow((y + 0.36) / 0.22, 2))) +
+              Math.exp(-(Math.pow((x - 0.73) / 0.16, 2) + Math.pow((y + 0.36) / 0.22, 2)))
+            );
+            const orbTearTrough = 0.16 * (
+              Math.exp(-(Math.pow((x + REC_OX) / 0.22, 2) + Math.pow((y - 0.05) / 0.09, 2))) +
+              Math.exp(-(Math.pow((x - REC_OX) / 0.22, 2) + Math.pow((y - 0.05) / 0.09, 2)))
+            );
+            const underBrow = 0.22 * (
+              Math.exp(-(Math.pow((x + 0.44) / 0.28, 2) + Math.pow((y + 0.28) / 0.07, 2))) +
+              Math.exp(-(Math.pow((x - 0.44) / 0.28, 2) + Math.pow((y + 0.28) / 0.07, 2)))
+            );
+            const subMalar = 0.15 * (
+              Math.exp(-(Math.pow((x + 0.56) / 0.20, 2) + Math.pow((y - 0.30) / 0.22, 2))) +
+              Math.exp(-(Math.pow((x - 0.56) / 0.20, 2) + Math.pow((y - 0.30) / 0.22, 2)))
+            );
+            const nasalSocket = 0.15 * (
+              Math.exp(-(Math.pow((x + 0.12) / 0.07, 2) + Math.pow((y + 0.15) / 0.14, 2))) +
+              Math.exp(-(Math.pow((x - 0.12) / 0.07, 2) + Math.pow((y + 0.15) / 0.14, 2)))
+            );
+            const mentoHollow = 0.24 * Math.exp(-(Math.pow(x / 0.24, 2) + Math.pow((y - 0.79) / 0.08, 2)));
+            const chinBevel = 0.20 * smoothstep(0.80, 0.95, y) * Math.exp(-Math.pow(x / 0.52, 2));
+
+            const shade = clamp(
+              (0.68 - ndotl) / 0.85 +
+              edgeFactor * 0.24 +
+              templeHollow +
+              orbTearTrough +
+              underBrow +
+              subMalar +
+              nasalSocket +
+              mentoHollow +
+              chinBevel,
+              0,
+              1
+            );
+
+            if (shade < 0.14) continue;
+
+            // Smooth continuous probability & tonal ramp (zero threshold step)
+            const toneT = smoothstep(0.14, 0.92, shade);
+            const prob = lerp(0.18, 0.94, Math.pow(toneT, 0.85));
+            if (rng() > prob) continue;
+
+            // Form-following engraving angle
+            let angle = Math.atan2(nrm[0] * 0.45, -nrm[1] * 0.35 + 0.95);
+            angle += Math.sign(x) * 0.28 + (y > 0.64 ? Math.sign(x) * 0.32 : 0);
+            angle += rSigned() * 0.11 * soul;
+
+            // 1. Primary fine form-following engraving stroke
+            const len = lerp(0.010, 0.038, toneT) * (0.80 + rng() * 0.42);
+            const dx = Math.cos(angle) * len;
+            const dy = Math.sin(angle) * len;
+            const w = lerp(0.0017, 0.0036, toneT);
+            const alpha = lerp(0.18, 0.58, toneT);
+
+            pushSeg(x - dx * 0.5, y - dy * 0.5, x + dx * 0.5, y + dy * 0.5, w, alpha, 1, 2);
+
+            // 2. Smoothly ramped cross-hatch pass with independent organic center offset
+            const crossT = smoothstep(0.42, 0.78, shade);
+            if (crossT > 0.02 && rng() < crossT * 0.86 * density) {
+              const ca = angle + (x >= 0 ? -0.62 : 0.62) + rSigned() * 0.10;
+              const cl = len * lerp(0.66, 0.86, crossT);
+              const cdx = Math.cos(ca) * cl;
+              const cdy = Math.sin(ca) * cl;
+              const cx0 = x + rSigned() * 0.012;
+              const cy0 = y + rSigned() * 0.012;
+              pushSeg(cx0 - cdx * 0.5, cy0 - cdy * 0.5, cx0 + cdx * 0.5, cy0 + cdy * 0.5, w * 0.85, alpha * lerp(0.45, 0.74, crossT), 1, 2);
+            }
+
+            // 3. Subtle third-pass core accent in deepest jaw/temple/orbital shadows
+            const coreT = smoothstep(0.70, 0.96, shade);
+            if (coreT > 0.05 && rng() < coreT * 0.78 * density) {
+              const ta = angle + (x >= 0 ? 0.50 : -0.50) + rSigned() * 0.10;
+              const tl = len * 0.62;
+              const tdx = Math.cos(ta) * tl;
+              const tdy = Math.sin(ta) * tl;
+              const tx0 = x + rSigned() * 0.010;
+              const ty0 = y + rSigned() * 0.010;
+              pushSeg(tx0 - tdx * 0.5, ty0 - tdy * 0.5, tx0 + tdx * 0.5, ty0 + tdy * 0.5, w * 0.78, alpha * 0.60 * coreT, 1, 2);
+            }
+          }
+        }
+
+        // =====================================================================
+        // STRIDE 2: EXPRESSIVE BOLD EYEBROWS & ORBITAL DEPTH
+        // =====================================================================
+        for (const side of [-1, 1]) {
+          const p0 = [side * 0.10, -0.375];
+          const p1 = [side * 0.33, -0.455];
+          const p2 = [side * 0.61, -0.445];
+          const p3 = [side * 0.81, -0.365];
+
+          // 1. Multi-pass bold calligraphic base strokes
+          for (let pass = 0; pass < 5; pass++) {
+            const pts = [];
+            const segs = 16;
+            const yShift = (pass - 2) * 0.0095 + rSigned() * 0.0045 * soul;
+            const archBoost = pass === 1 ? -0.013 : 0;
+            for (let i = 0; i <= segs; i++) {
+              const t = i / segs;
+              const pt = cubicPt(p0, p1, p2, p3, t);
+              const env = Math.sin(t * Math.PI);
+              pts.push([
+                pt[0] + rSigned() * 0.007 * soul,
+                pt[1] + yShift * (0.45 + 0.75 * env) + archBoost * env + rSigned() * 0.005 * soul
+              ]);
+            }
+            const w = pass < 2 ? 0.0115 : 0.0072;
+            const alpha = pass < 2 ? 0.93 : 0.68;
+            pushPoly(pts, w, alpha, 2, pass < 2 ? 0 : 1);
+          }
+
+          // 2. Dense fine curved quadratic brow hairs
+          const hairCount = Math.round(190 * density);
+          for (let i = 0; i < hairCount; i++) {
+            const t = Math.pow(rng(), 0.90);
+            const pt = cubicPt(p0, p1, p2, p3, t);
+            const ptNext = cubicPt(p0, p1, p2, p3, Math.min(1, t + 0.04));
+            const tangAng = Math.atan2(ptNext[1] - pt[1], ptNext[0] - pt[0]);
+
+            const thick = (0.015 + 0.025 * Math.sin(Math.pow(t, 0.8) * Math.PI));
+            const spreadY = rSigned() * thick;
+            const hairAngle = tangAng + side * lerp(-0.54, 0.16, t) + rSigned() * 0.20 * soul;
+            const hairLen = (0.018 + rng() * 0.036) * (0.75 + 0.4 * Math.sin(t * Math.PI));
+
+            const sx = pt[0] + rSigned() * 0.011;
+            const sy = pt[1] + spreadY;
+            const ex = sx + Math.cos(hairAngle) * hairLen;
+            const ey = sy + Math.sin(hairAngle) * hairLen;
+            const cx = (sx + ex) * 0.5;
+            const cy = (sy + ey) * 0.5 - 0.0055;
+
+            pushQuad(sx, sy, cx, cy, ex, ey, 0.0028 + rng() * 0.0028, 0.58 + rng() * 0.36, 2, 1);
+          }
+
+          // 3. Subtle under-brow cast-shadow micro-ticks into orbital hollow
+          const browShadowCount = Math.round(38 * density);
+          for (let i = 0; i < browShadowCount; i++) {
+            const t = lerp(0.12, 0.90, rng());
+            const pt = cubicPt(p0, p1, p2, p3, t);
+            const sx = pt[0] + rSigned() * 0.012;
+            const sy = pt[1] + 0.022 + rng() * 0.034;
+            const ang = Math.PI * 0.48 + side * 0.24 + rSigned() * 0.14;
+            const len = 0.012 + rng() * 0.022;
+            pushSeg(sx, sy, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len, 0.0020 + rng() * 0.0014, 0.28 + rng() * 0.26, 2, 2);
+          }
+        }
+
+        // =====================================================================
+        // STRIDE 3: ARCHITECTURAL CENTRAL NOSE & LIGHT MODELING
+        // =====================================================================
+        const noseShadowSide = lightVec[0] <= 0 ? 1 : -1;
+
+        const noseRightWall = [
+          [0.055, -0.14],
+          [0.088,  0.02],
+          [0.148,  0.17],
+          [0.195,  0.26],
+          [0.165,  0.345],
+          [0.070,  0.382],
+          [0.000,  0.390]
+        ];
+        const noseLeftWall = [
+          [-0.055, -0.14],
+          [-0.088,  0.02],
+          [-0.148,  0.17],
+          [-0.195,  0.26],
+          [-0.165,  0.345],
+          [-0.070,  0.382],
+          [0.000,   0.390]
+        ];
+
+        for (const side of [-1, 1]) {
+          const wall = side === 1 ? noseRightWall : noseLeftWall;
+          const smoothWall = sampleCatmullRom(wall, false, 9);
+          const isShadow = side === noseShadowSide;
+          const passes = isShadow ? 4 : 3;
+
+          for (let p = 0; p < passes; p++) {
+            const pts = [];
+            const startIdx = (!isShadow && p === 0) ? 0 : Math.floor(rng() * 5);
+            const endIdx = smoothWall.length - (p > 1 ? Math.floor(rng() * 4) : 0);
+            for (let i = startIdx; i < endIdx; i++) {
+              const pt = smoothWall[i];
+              pts.push([
+                pt[0] + rSigned() * (0.0035 + p * 0.0035) * soul,
+                pt[1] + rSigned() * (0.0035 + p * 0.0028) * soul
+              ]);
+            }
+            const w = (p === 0 ? 0.011 : 0.0062) * (isShadow ? 1.18 : 0.86);
+            const alpha = p === 0 ? (isShadow ? 0.96 : 0.86) : (isShadow ? 0.68 : 0.50);
+            pushPoly(pts, w, alpha, 3, p === 0 ? 0 : 1);
+          }
+
+          // Refined dual-pass nostril crescent accent inside base
+          const nx0 = side * 0.044, ny0 = 0.353;
+          const nxc = side * 0.095, nyc = 0.324;
+          const nx1 = side * 0.143, ny1 = 0.349;
+          pushQuad(nx0, ny0, nxc, nyc, nx1, ny1, 0.0076, 0.86, 3, 1);
+          pushQuad(nx0 + side * 0.01, ny0 - 0.004, nxc, nyc - 0.006, nx1 - side * 0.01, ny1 - 0.004, 0.0042, 0.56, 3, 1);
+
+          // Subtle alar-crease shadow arc
+          pushQuad(
+            side * 0.165, 0.215,
+            side * 0.212, 0.285,
+            side * 0.176, 0.355,
+            isShadow ? 0.0048 : 0.0032,
+            isShadow ? 0.68 : 0.42,
+            3,
+            1
+          );
+        }
+
+        // Fine bridge/tip engraving strokes
+        const noseTicks = Math.round(165 * density);
+        for (let i = 0; i < noseTicks; i++) {
+          const t = rng();
+          const y = lerp(-0.13, 0.375, t);
+          const halfW = lerp(0.055, 0.185, Math.pow(t, 0.9));
+          const onBulb = t > 0.66;
+          const side = onBulb ? (rng() < 0.74 ? noseShadowSide : -noseShadowSide) : (rng() < 0.84 ? noseShadowSide : -noseShadowSide);
+          const x = side * lerp(halfW * (onBulb ? 0.12 : 0.34), halfW * 0.96, rng());
+
+          const ang = onBulb
+            ? lerp(0.15, 0.88, t) * side + Math.PI * 0.5
+            : side * 0.26 + Math.PI * 0.46;
+          const len = 0.012 + rng() * 0.026;
+          const dx = Math.cos(ang) * len;
+          const dy = Math.sin(ang) * len;
+          const isLightSideWhisper = side !== noseShadowSide && !onBulb;
+          pushSeg(
+            x - dx * 0.4, y - dy * 0.4,
+            x + dx * 0.6, y + dy * 0.6,
+            isLightSideWhisper ? 0.0020 + rng() * 0.0012 : 0.0024 + rng() * 0.0020,
+            isLightSideWhisper ? 0.32 : (onBulb ? 0.64 : 0.50),
+            3,
+            2
+          );
+        }
+
+        // Under-nose septum cast shadow discrete strokes
+        const castCount = Math.round(32 * density);
+        for (let i = 0; i < castCount; i++) {
+          const x = lerp(-0.115, 0.115, rng()) + noseShadowSide * 0.025;
+          const y = 0.396 + rng() * 0.036;
+          const len = 0.012 + rng() * 0.020;
+          pushSeg(x - len * 0.5, y, x + len * 0.5, y + rSigned() * 0.007, 0.0028 + rng() * 0.0015, 0.44 + rng() * 0.22, 3, 2);
+        }
+
+        // =====================================================================
+        // STRIDE 4: SIGNATURE LUSH MUSTACHE (FEATHERED HAIR FLOW + SUBTLE LIP SHADOW)
+        // =====================================================================
+        function mustacheTopY(x) {
+          const ax = Math.abs(x) / 0.44;
+          if (ax >= 1) return 0.648;
+          const arch = Math.sin(Math.pow(ax, 0.78) * Math.PI);
+          return 0.592 - 0.050 * arch + 0.054 * ax * ax;
+        }
+
+        function mustacheBotY(x) {
+          const ax = Math.abs(x) / 0.44;
+          if (ax >= 1) return 0.658;
+          const bowl = Math.pow(Math.max(0, 1 - ax * ax), 0.62);
+          return 0.642 + 0.080 * bowl;
+        }
+
+        // Soft broken calligraphic upper contour (no heavy closed box around bottom!)
+        for (let pass = 0; pass < 3; pass++) {
+          const topPts = [];
+          const steps = 26;
+          for (let i = 0; i <= steps; i++) {
+            const x = lerp(-0.36, 0.36, i / steps);
+            topPts.push([x + rSigned() * 0.005 * soul, mustacheTopY(x) + rSigned() * 0.006 * soul + pass * 0.006]);
+          }
+          pushPoly(topPts, pass === 0 ? 0.0062 : 0.0038, pass === 0 ? 0.72 : 0.46, 4, pass === 0 ? 0 : 1);
+        }
+
+        const stacheStrokes = Math.round(620 * density);
+        const lightSide = lightVec[0] >= 0 ? 1 : -1;
+        for (let i = 0; i < stacheStrokes; i++) {
+          // Concentrate density toward core and taper naturally into wings
+          const x = Math.sign(rSigned()) * Math.pow(rng(), 0.78) * 0.445;
+          const tY = mustacheTopY(x);
+          const bY = mustacheBotY(x);
+          if (bY <= tY + 0.004) continue;
+
+          const uY = rng();
+          const y = lerp(tY, bY, uY);
+          const side = x >= 0 ? 1 : -1;
+          const ax = Math.abs(x) / 0.44;
+
+          // Subtle upper-roll highlight break on the illuminated lobe
+          if (side === lightSide && uY > 0.16 && uY < 0.28 && rng() < 0.36) continue;
+
+          // Classic handlebar/chevron hair sweep: steeper downward near philtrum, sweeping out at wings
+          const flowAngle = side * lerp(0.82, 0.18, Math.pow(ax, 0.75)) + (side < 0 ? Math.PI : 0);
+          const baseAng = rng() < 0.84 ? flowAngle : (side * 0.25 + rSigned() * 0.36);
+          const ang = baseAng + rSigned() * 0.24 * soul;
+
+          const len = (0.022 + rng() * 0.048) * (1.0 - ax * 0.22);
+          const sx = x - Math.cos(ang) * len * 0.42;
+          const sy = y - Math.sin(ang) * len * 0.42;
+          const ex = x + Math.cos(ang) * len * 0.58;
+          const ey = y + Math.sin(ang) * len * 0.58;
+          const cx = (sx + ex) * 0.5 + rSigned() * 0.006 * soul;
+          const cy = (sy + ey) * 0.5 - 0.006 + rSigned() * 0.005 * soul;
+
+          const coreBoost = (1 - Math.abs(uY - 0.52) * 1.2) * 0.32 + 0.76;
+          const w = (0.0026 + rng() * 0.0028) * coreBoost;
+          const alpha = (0.56 + rng() * 0.36) * (1 - ax * 0.18);
+          pushQuad(sx, sy, cx, cy, ex, ey, w, alpha, 4, i % 4 === 0 ? 0 : 1);
+        }
+
+        // Feathered lower mustache fringe & subtle mouth/lower-lip shadow cleft beneath
+        const strayTicks = Math.round(145 * density);
+        for (let i = 0; i < strayTicks; i++) {
+          const x = rSigned() * 0.46;
+          const onBottom = rng() < 0.70;
+          const edgeY = onBottom ? mustacheBotY(clamp(x, -0.43, 0.43)) : mustacheTopY(clamp(x, -0.43, 0.43));
+          const y = edgeY + (onBottom ? 1 : -1) * (0.002 + rng() * 0.022);
+          const side = x >= 0 ? 1 : -1;
+          const ang = onBottom
+            ? (Math.PI * 0.5 - side * lerp(0.15, 0.65, Math.abs(x) / 0.45) + rSigned() * 0.22)
+            : ((side * 0.25) + rSigned() * 0.42);
+          const len = 0.008 + rng() * 0.018;
+          pushSeg(
+            x - Math.cos(ang) * len * 0.3, y - Math.sin(ang) * len * 0.3,
+            x + Math.cos(ang) * len * 0.7, y + Math.sin(ang) * len * 0.7,
+            0.0020 + rng() * 0.0018,
+            0.44 + rng() * 0.36,
+            4,
+            1
+          );
+        }
+
+        // Subtle lower-lip & mentolabial shadow mark below the mustache
+        pushQuad(-0.14, 0.742, 0.0, 0.752, 0.14, 0.742, 0.0048, 0.62, 4, 1);
+        pushQuad(-0.10, 0.750, 0.0, 0.760, 0.10, 0.750, 0.0032, 0.44, 4, 1);
+        for (let i = 0; i < Math.round(24 * density); i++) {
+          const x = rSigned() * 0.15;
+          const y = 0.752 + rng() * 0.024;
+          const len = 0.010 + rng() * 0.014;
+          pushSeg(x - len * 0.5, y, x + len * 0.5, y + rSigned() * 0.004, 0.0020, 0.34 + rng() * 0.20, 4, 2);
+        }
+
+        // =====================================================================
+        // STRIDE 5: THE SOULFUL GAZE (REAL ALMOND EYE, RADIAL IRIS, CATCHLIGHT)
+        // =====================================================================
+        const ex0 = eyeSide * REC_OX;
+        const ey0 = REC_OY;
+        const eyeRX = 0.272;
+
+        // 1. Multi-pass sculpted upper & lower almond eyelids
+        for (let pass = 0; pass < 4; pass++) {
+          const upPts = [];
+          const loPts = [];
+          const segs = 24;
+          for (let i = 0; i <= segs; i++) {
+            const u = lerp(-1, 1, i / segs);
+            const lx = ex0 + u * eyeRX;
+            const uy = ey0 + eyeUpperY(u * eyeSide) * 1.12;
+            const ly = ey0 + eyeLowerY(u * eyeSide) * 1.12;
+            const env = Math.sin((i / segs) * Math.PI);
+            upPts.push([
+              lx + rSigned() * 0.0035 * soul,
+              uy + (pass === 0 ? 0 : -pass * 0.0032 * env) + rSigned() * 0.003 * soul
+            ]);
+            if (pass < 3) {
+              loPts.push([
+                lx + rSigned() * 0.0035 * soul,
+                ly + pass * 0.0025 * env + rSigned() * 0.0025 * soul
+              ]);
+            }
+          }
+          pushPoly(upPts, pass === 0 ? 0.0125 : 0.0064, pass === 0 ? 0.98 : 0.70, 5, pass === 0 ? 0 : 1);
+          if (loPts.length > 0) {
+            pushPoly(loPts, pass === 0 ? 0.0076 : 0.0044, pass === 0 ? 0.88 : 0.54, 5, pass === 0 ? 0 : 1);
+          }
+        }
+
+        // Upper eyelid crease fold
+        {
+          const creasePts = [];
+          for (let i = 0; i <= 18; i++) {
+            const u = lerp(-0.88, 0.88, i / 18);
+            const lx = ex0 + u * eyeRX;
+            const uy = ey0 + eyeUpperY(u * eyeSide) * 1.28 - 0.022;
+            creasePts.push([lx, uy + rSigned() * 0.0022 * soul]);
+          }
+          pushPoly(creasePts, 0.0044, 0.58, 5, 1);
+        }
+
+        // Upper-lid cast shadow ticks across the top of the sclera & iris
+        const lidShadowCount = Math.round(28 * density);
+        for (let i = 0; i < lidShadowCount; i++) {
+          const u = lerp(-0.78, 0.78, (i + 0.5) / lidShadowCount);
+          const lx = ex0 + u * eyeRX;
+          const uy = ey0 + eyeUpperY(u * eyeSide) * 1.12;
+          const len = 0.014 + rng() * 0.016;
+          pushSeg(lx, uy + 0.002, lx + rSigned() * 0.004, uy + len, 0.0020 + rng() * 0.0012, 0.34 + rng() * 0.22, 5, 2);
+        }
+
+        // Organically curved quadratic eyelashes with natural clump variation
+        const lashCount = Math.round(72 * density);
+        for (let i = 0; i < lashCount; i++) {
+          const isUpper = i < lashCount * 0.68;
+          const u = lerp(-0.87, 0.87, rng());
+          const lx = ex0 + u * eyeRX;
+          const ly = ey0 + (isUpper ? eyeUpperY(u * eyeSide) : eyeLowerY(u * eyeSide)) * 1.12;
+          const clump = Math.sin(u * 14) * 0.09;
+          const ang = (isUpper ? -Math.PI * 0.5 : Math.PI * 0.5) + u * 0.62 + clump + rSigned() * 0.14;
+          const len = (isUpper ? 0.016 : 0.009) + rng() * (isUpper ? 0.019 : 0.010);
+          const ex = lx + Math.cos(ang) * len;
+          const ey = ly + Math.sin(ang) * len;
+          const cx = (lx + ex) * 0.5 + u * 0.006;
+          const cy = (ly + ey) * 0.5 + (isUpper ? -0.003 : 0.002);
+          pushQuad(
+            lx, ly, cx, cy, ex, ey,
+            isUpper ? (0.0028 + rng() * 0.0016) : (0.0020 + rng() * 0.0010),
+            isUpper ? (0.72 + rng() * 0.22) : (0.48 + rng() * 0.20),
+            5,
+            1
+          );
+        }
+
+        // Inner eye corner dark accent & delicate sclera spherical shading
+        const innerU = -eyeSide * 0.84;
+        for (let i = 0; i < 12; i++) {
+          const cx = ex0 + (innerU + rSigned() * 0.08) * eyeRX;
+          const cy = ey0 + rSigned() * 0.018;
+          pushSeg(cx - 0.011, cy - 0.005, cx + 0.011, cy + 0.007, 0.0034, 0.58, 5, 1);
+        }
+        for (const cornerSign of [-1, 1]) {
+          for (let i = 0; i < Math.round(10 * density); i++) {
+            const u = cornerSign * lerp(0.52, 0.86, rng());
+            const lx = ex0 + u * eyeRX;
+            const top = ey0 + eyeUpperY(u * eyeSide) * 1.04;
+            const bot = ey0 + eyeLowerY(u * eyeSide) * 1.04;
+            const ly = lerp(top, bot, 0.2 + rng() * 0.6);
+            const len = 0.010 + rng() * 0.014;
+            pushSeg(lx - len * 0.3, ly, lx + len * 0.7, ly + cornerSign * 0.004, 0.0018, 0.26 + rng() * 0.16, 5, 2);
+          }
+        }
+
+        // 2. Round Iris, Collarette Ring, Radial Discrete Fibers, Diagonal Pupil & Dual Catchlight
+        const irisCX = ex0 + eyeSide * 0.008;
+        const irisCY = ey0 - 0.004;
+        const irisR = 0.098;
+
+        const lightSign = lightVec[0] >= 0 ? 1 : -1;
+        const catchX = irisCX + clamp(lightVec[0], -0.6, 0.6) * 0.055;
+        const catchY = irisCY - 0.036;
+        const catchR = 0.027;
+        const bounceX = catchX - lightSign * 0.034;
+        const bounceY = catchY + 0.044;
+        const bounceR = 0.011;
+
+        function insideEyelids(px, py) {
+          const u = (px - ex0) / eyeRX;
+          if (Math.abs(u) >= 0.96) return false;
+          const top = ey0 + eyeUpperY(u * eyeSide) * 1.08;
+          const bot = ey0 + eyeLowerY(u * eyeSide) * 1.08;
+          return py > top && py < bot;
+        }
+
+        function inCatchlight(px, py) {
+          return Math.hypot(px - catchX, py - catchY) < catchR ||
+                 Math.hypot(px - bounceX, py - bounceY) < bounceR;
+        }
+
+        // Multi-pass limbal iris ring
+        for (let pass = 0; pass < 3; pass++) {
+          const ringSeg = [];
+          const steps = 40;
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const rad = irisR * (1 + rSigned() * 0.03 * soul);
+            const px = irisCX + Math.cos(a) * rad;
+            const py = irisCY + Math.sin(a) * rad;
+            if (insideEyelids(px, py)) {
+              ringSeg.push([px, py]);
+            } else if (ringSeg.length > 1) {
+              pushPoly(ringSeg.slice(), pass === 0 ? 0.0092 : 0.0048, pass === 0 ? 0.95 : 0.66, 5, pass === 0 ? 0 : 1);
+              ringSeg.length = 0;
+            } else {
+              ringSeg.length = 0;
+            }
+          }
+          if (ringSeg.length > 1) {
+            pushPoly(ringSeg, pass === 0 ? 0.0092 : 0.0048, pass === 0 ? 0.95 : 0.66, 5, pass === 0 ? 0 : 1);
+          }
+        }
+
+        // Inner iris collarette ring around 0.48 * irisR
+        {
+          const colSeg = [];
+          const steps = 28;
+          for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const rad = irisR * 0.48 * (1 + rSigned() * 0.06 * soul);
+            const px = irisCX + Math.cos(a) * rad;
+            const py = irisCY + Math.sin(a) * rad;
+            if (insideEyelids(px, py) && !inCatchlight(px, py)) {
+              colSeg.push([px, py]);
+            } else if (colSeg.length > 1) {
+              pushPoly(colSeg.slice(), 0.0032, 0.56, 5, 1);
+              colSeg.length = 0;
+            } else {
+              colSeg.length = 0;
+            }
+          }
+          if (colSeg.length > 1) {
+            pushPoly(colSeg, 0.0032, 0.56, 5, 1);
+          }
+        }
+
+        // Fine radial iris texture fibers
+        const irisFibers = Math.round(115 * density);
+        for (let i = 0; i < irisFibers; i++) {
+          const a = (i / irisFibers) * Math.PI * 2 + rSigned() * 0.06;
+          const r0 = irisR * (0.36 + rng() * 0.16);
+          const r1 = irisR * (0.86 + rng() * 0.11);
+          const x0 = irisCX + Math.cos(a) * r0;
+          const y0 = irisCY + Math.sin(a) * r0;
+          const x1 = irisCX + Math.cos(a) * r1;
+          const y1 = irisCY + Math.sin(a) * r1;
+          if (!insideEyelids(x0, y0) || !insideEyelids(x1, y1)) continue;
+          const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+          if (Math.hypot(mx - catchX, my - catchY) < catchR * 1.12 || Math.hypot(mx - bounceX, my - bounceY) < bounceR * 1.15) continue;
+          pushSeg(x0, y0, x1, y1, 0.0022 + rng() * 0.0016, 0.48 + rng() * 0.36, 5, 1);
+        }
+
+        // Layered diagonal-core pupil strokes preserving dual catchlights
+        const pupilSlashAngle = -0.96;
+        const cosP = Math.cos(pupilSlashAngle), sinP = Math.sin(pupilSlashAngle);
+        const pupilLines = Math.round(54 * density);
+        for (let i = 0; i < pupilLines; i++) {
+          const u = lerp(-1, 1, (i + 0.5) / pupilLines);
+          const perpOff = u * 0.036;
+          const halfLen = 0.072 * Math.sqrt(Math.max(0.08, 1 - u * u * 0.88));
+          const cx = irisCX - sinP * perpOff;
+          const cy = irisCY + cosP * perpOff;
+          const x0 = cx - cosP * halfLen + rSigned() * 0.003 * soul;
+          const y0 = cy - sinP * halfLen + rSigned() * 0.003 * soul;
+          const x1 = cx + cosP * halfLen + rSigned() * 0.003 * soul;
+          const y1 = cy + sinP * halfLen + rSigned() * 0.003 * soul;
+
+          const mx = (x0 + x1) * 0.5, my = (y0 + y1) * 0.5;
+          if (Math.hypot(mx - catchX, my - catchY) < catchR * 0.88 || Math.hypot(mx - bounceX, my - bounceY) < bounceR * 0.92) continue;
+          pushSeg(x0, y0, x1, y1, 0.0044 + rng() * 0.0024, 0.90, 5, 0);
+        }
+
+        // Refined orbital framing whispers around the recursive eye-portal
+        const portalX = recSide * REC_OX;
+        const portalY = REC_OY;
+        const portalWhispers = Math.round(22 * density);
+        for (let i = 0; i < portalWhispers; i++) {
+          const u = lerp(-0.84, 0.84, i / Math.max(1, portalWhispers - 1));
+          const sx = portalX + u * REC_RATIO * 0.94;
+          const syTop = portalY - REC_RATIO * 1.07 + u * u * 0.026;
+          pushSeg(sx - 0.012, syTop, sx + 0.012, syTop + rSigned() * 0.004, 0.0024, 0.34, 5, 2);
+          if (i % 2 === 0) {
+            const syBot = portalY + REC_RATIO * 1.05 - u * u * 0.022;
+            pushSeg(sx - 0.010, syBot, sx + 0.010, syBot + rSigned() * 0.004, 0.0020, 0.26, 5, 2);
+          }
+        }
+
+        const buckets = buildStrokeBuckets(strokes);
+        return { level, strokes, buckets };
+      }
+
+      // =========================================================================
+      // 5C. SMART INFINITE BUFFER MANAGER & FLOATING-ORIGIN REBASING
+      // =========================================================================
+      function syncLevelBuffer() {
+        const minLvl = state.anchorLevel - OUTER_BUFFER;
+        const maxLvl = state.anchorLevel + INNER_BUFFER;
+
+        for (const lvl of Array.from(levelCache.keys())) {
+          if (lvl < minLvl || lvl > maxLvl) {
+            levelCache.delete(lvl);
+          }
+        }
+
+        for (let lvl = minLvl; lvl <= maxLvl; lvl++) {
+          if (!levelCache.has(lvl)) {
+            levelCache.set(lvl, generateFaceLevel(lvl));
+          }
+        }
+
+        const badge = document.getElementById('bufferBadge');
+        if (badge) {
+          badge.textContent = `BUF ${formatLevelLabel(minLvl)}..${formatLevelLabel(maxLvl)}`;
+        }
+      }
+
+      function rebuildArtwork() {
+        cacheVersion++;
+        levelCache.clear();
+        syncLevelBuffer();
+        updateTelemetry();
+      }
+
+      function computeBufferedLevelTransforms(anchorLevel) {
+        const outer = [];
+        let cx = 0, cy = 0, scale = 1.0;
+        for (let k = anchorLevel; k > anchorLevel - OUTER_BUFFER; k--) {
+          const parent = k - 1;
+          const ox = -eyeSideForLevel(parent) * REC_OX;
+          const oy = REC_OY;
+          scale = scale / REC_RATIO;
+          cx = cx - ox * scale;
+          cy = cy - oy * scale;
+          outer.push({ level: parent, cx, cy, scale });
+        }
+        outer.reverse();
+
+        const result = outer;
+        result.push({ level: anchorLevel, cx: 0, cy: 0, scale: 1.0 });
+
+        cx = 0; cy = 0; scale = 1.0;
+        for (let k = anchorLevel; k < anchorLevel + INNER_BUFFER; k++) {
+          const ox = -eyeSideForLevel(k) * REC_OX;
+          const oy = REC_OY;
+          cx = cx + ox * scale;
+          cy = cy + oy * scale;
+          scale = scale * REC_RATIO;
+          result.push({ level: k + 1, cx, cy, scale });
+        }
+
+        return result;
+      }
+
+      function rebaseAnchor(step) {
+        if (step > 0) {
+          const ox = -eyeSideForLevel(state.anchorLevel) * REC_OX;
+          const oy = REC_OY;
+          state.camX = (state.camX - ox) / REC_RATIO;
+          state.camY = (state.camY - oy) / REC_RATIO;
+          state.camZoom = state.camZoom * REC_RATIO;
+
+          state.targetCamX = (state.targetCamX - ox) / REC_RATIO;
+          state.targetCamY = (state.targetCamY - oy) / REC_RATIO;
+          state.targetCamZoom = state.targetCamZoom * REC_RATIO;
+
+          dragCamStartX = (dragCamStartX - ox) / REC_RATIO;
+          dragCamStartY = (dragCamStartY - oy) / REC_RATIO;
+          initialPinchZoom = initialPinchZoom * REC_RATIO;
+
+          state.anchorLevel += 1;
+        } else if (step < 0) {
+          const parent = state.anchorLevel - 1;
+          const ox = -eyeSideForLevel(parent) * REC_OX;
+          const oy = REC_OY;
+
+          state.camX = ox + state.camX * REC_RATIO;
+          state.camY = oy + state.camY * REC_RATIO;
+          state.camZoom = state.camZoom / REC_RATIO;
+
+          state.targetCamX = ox + state.targetCamX * REC_RATIO;
+          state.targetCamY = oy + state.targetCamY * REC_RATIO;
+          state.targetCamZoom = state.targetCamZoom / REC_RATIO;
+
+          dragCamStartX = ox + dragCamStartX * REC_RATIO;
+          dragCamStartY = oy + dragCamStartY * REC_RATIO;
+          initialPinchZoom = initialPinchZoom / REC_RATIO;
+
+          state.anchorLevel -= 1;
+        }
+        syncLevelBuffer();
+      }
+
+      // =========================================================================
+      // 6. HIGH-DPI CANVAS RENDERER & PROMOTIONAL POSTER COMPOSITION
+      // =========================================================================
+      const canvas = document.getElementById('artCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+      function resizeCanvas() {
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        canvas.style.width = viewW + 'px';
+        canvas.style.height = viewH + 'px';
+      }
+
+      function getArtworkViewport(width, height, isExport) {
+        const topSafe = isExport ? 0 : 62;
+        const botSafe = isExport ? 0 : 76;
+        const sideSafe = isExport ? 0 : 18;
+        const availW = Math.max(200, width - sideSafe * 2);
+        const availH = Math.max(240, height - topSafe - botSafe);
+
+        let sheetX = 0, sheetY = 0, sheetW = width, sheetH = height;
+        if (state.posterMode) {
+          const aspect = 0.75;
+          if (availW / availH > aspect) {
+            sheetH = availH;
+            sheetW = sheetH * aspect;
+          } else {
+            sheetW = availW;
+            sheetH = sheetW / aspect;
+          }
+          sheetX = (width - sheetW) * 0.5;
+          sheetY = topSafe + (availH - sheetH) * 0.5;
+        }
+
+        let artX = sheetX, artY = sheetY, artW = sheetW, artH = sheetH;
+        if (state.posterMode) {
+          const padX = sheetW * 0.075;
+          const padTop = sheetH * 0.088;
+          const padBot = sheetH * 0.165;
+          artX = sheetX + padX;
+          artY = sheetY + padTop;
+          artW = sheetW - padX * 2;
+          artH = sheetH - padTop - padBot;
+        }
+
+        return {
+          sheetX, sheetY, sheetW, sheetH,
+          artX, artY, artW, artH,
+          centerX: artX + artW * 0.5,
+          centerY: artY + artH * 0.5,
+          baseScale: Math.min(artW, artH) * (state.posterMode ? 0.455 : 0.415)
+        };
+      }
+
+      const grainTileCache = {};
+      function getPaperGrain(targetCtx, cacheKey, grainColor) {
+        let tile = grainTileCache[cacheKey];
+        if (!tile) {
+          tile = document.createElement('canvas');
+          tile.width = 160;
+          tile.height = 160;
+          const octx = tile.getContext('2d');
+          const r = mulberry32(4049);
+          octx.fillStyle = grainColor;
+          for (let i = 0; i < 650; i++) {
+            const x = r() * 160;
+            const y = r() * 160;
+            const sz = r() < 0.7 ? 1 : 1.7;
+            octx.fillRect(x, y, sz, sz);
+          }
+          octx.strokeStyle = grainColor;
+          octx.lineWidth = 0.6;
+          for (let i = 0; i < 28; i++) {
+            const x = r() * 160;
+            const y = r() * 160;
+            const a = r() * Math.PI * 2;
+            const l = 4 + r() * 10;
+            octx.beginPath();
+            octx.moveTo(x, y);
+            octx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+            octx.stroke();
+          }
+          grainTileCache[cacheKey] = tile;
+        }
+        return targetCtx.createPattern(tile, 'repeat');
+      }
+
+      function renderScene(targetCtx, width, height, opts) {
+        const theme = getActivePalette();
+        const isExport = !!(opts && opts.isExport);
+        const camX = state.camX;
+        const camY = state.camY;
+        const camZoom = state.camZoom;
+        const progress = isExport ? 1.0 : state.progress;
+        const useBatched = progress >= 0.999;
+
+        targetCtx.save();
+        targetCtx.fillStyle = isExport ? theme.paper : theme.stageBg;
+        targetCtx.fillRect(0, 0, width, height);
+
+        const vp = getArtworkViewport(width, height, isExport);
+        const { sheetX, sheetY, sheetW, sheetH, artX, artY, artW, artH, centerX, centerY, baseScale } = vp;
+
+        if (state.posterMode && !isExport) {
+          targetCtx.save();
+          targetCtx.shadowColor = theme.shadow;
+          targetCtx.shadowBlur = 46;
+          targetCtx.shadowOffsetY = 18;
+          targetCtx.fillStyle = theme.paper;
+          targetCtx.fillRect(sheetX, sheetY, sheetW, sheetH);
+          targetCtx.restore();
+        } else {
+          targetCtx.fillStyle = theme.paper;
+          targetCtx.fillRect(sheetX, sheetY, sheetW, sheetH);
+        }
+
+        const grain = getPaperGrain(targetCtx, theme.cacheKey, theme.paperGrain);
+        if (grain) {
+          targetCtx.save();
+          targetCtx.fillStyle = grain;
+          targetCtx.fillRect(sheetX, sheetY, sheetW, sheetH);
+          targetCtx.restore();
+        }
+
+        if (state.posterMode) {
+          drawPosterTypography(targetCtx, theme, sheetX, sheetY, sheetW, sheetH, artX, artY, artW, artH);
+        }
+
+        targetCtx.save();
+        targetCtx.beginPath();
+        targetCtx.rect(artX, artY, artW, artH);
+        targetCtx.clip();
+
+        const worldScale = baseScale * camZoom;
+        const cullMarginX = artW * 0.14;
+        const cullMarginY = artH * 0.14;
+
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.strokeStyle = theme.ink;
+
+        const inkColor = theme.ink;
+        const bufferedTransforms = computeBufferedLevelTransforms(state.anchorLevel);
+
+        let visibleCount = 0;
+        let culledCount = 0;
+        let penTipScreen = null;
+
+        for (let li = 0; li < bufferedTransforms.length; li++) {
+          const tr = bufferedTransforms[li];
+          const levelData = levelCache.get(tr.level);
+          if (!levelData) continue;
+
+          const lvlScreenScale = tr.scale * worldScale;
+          if (lvlScreenScale < 1.2) {
+            culledCount += levelData.strokes.length;
+            continue;
+          }
+
+          // Smoothly fade outer parent portraits once zoomed out past the child's poster framing
+          // so parent eyebrows/hatching never clutter the margins at 1.0x yet appear seamlessly on zoom-out
+          const parentVis = 1 - smoothstep(2.35, 3.25, lvlScreenScale / baseScale);
+          if (parentVis <= 0.015) {
+            culledCount += levelData.strokes.length;
+            continue;
+          }
+
+          const lvlScreenX = centerX + (tr.cx - camX) * worldScale;
+          const lvlScreenY = centerY + (tr.cy - camY) * worldScale;
+
+          const invLvlScale = 1 / lvlScreenScale;
+          const visMinX = (artX - cullMarginX - lvlScreenX) * invLvlScale;
+          const visMaxX = (artX + artW + cullMarginX - lvlScreenX) * invLvlScale;
+          const visMinY = (artY - cullMarginY - lvlScreenY) * invLvlScale;
+          const visMaxY = (artY + artH + cullMarginY - lvlScreenY) * invLvlScale;
+
+          if (visMaxX < -1.06 || visMinX > 1.06 || visMaxY < -1.06 || visMinY > 1.06) {
+            culledCount += levelData.strokes.length;
+            continue;
+          }
+
+          // Clean paper backing inside nested child portraits so outer strokes never bleed into inner faces
+          if (li > 0 && lvlScreenScale > 3.5) {
+            targetCtx.save();
+            targetCtx.globalAlpha = 1.0;
+            targetCtx.fillStyle = theme.paper;
+            targetCtx.beginPath();
+            for (let p = 0; p < HEAD_POLY.length; p++) {
+              const hx = lvlScreenX + HEAD_POLY[p][0] * lvlScreenScale;
+              const hy = lvlScreenY + HEAD_POLY[p][1] * lvlScreenScale;
+              if (p === 0) targetCtx.moveTo(hx, hy);
+              else targetCtx.lineTo(hx, hy);
+            }
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.restore();
+          }
+
+          const tier0Vis = smoothstep(1.2, 3.8, lvlScreenScale) * parentVis;
+          const tier1Vis = smoothstep(5, 16, lvlScreenScale) * parentVis;
+          const tier2Vis = smoothstep(14, 34, lvlScreenScale) * parentVis;
+          const tierAlpha = [tier0Vis, tier1Vis, tier2Vis];
+
+          const minPxW = isExport ? 0.65 : Math.min(0.55, Math.max(0.26, lvlScreenScale * 0.008));
+          const contrastBoost = theme.needsHalo ? 1.15 : 1.0;
+
+          if (useBatched) {
+            // 60fps Batched Canvas Fast-Path: one stroke() call per quantized (tier, width, alpha) bucket
+            const buckets = levelData.buckets;
+            targetCtx.strokeStyle = inkColor;
+
+            for (let bi = 0; bi < buckets.length; bi++) {
+              const b = buckets[bi];
+              const tVis = tierAlpha[b.tier];
+              if (tVis <= 0.015) {
+                culledCount += b.segs.length + b.quads.length + b.polys.length;
+                continue;
+              }
+              const pxW = b.w * lvlScreenScale;
+              if (pxW < 0.10 && !isExport) {
+                culledCount += b.segs.length + b.quads.length + b.polys.length;
+                continue;
+              }
+
+              let hasPath = false;
+              targetCtx.beginPath();
+
+              const segs = b.segs;
+              for (let i = 0; i < segs.length; i++) {
+                const s = segs[i];
+                if (s.maxX < visMinX || s.minX > visMaxX || s.maxY < visMinY || s.minY > visMaxY) {
+                  culledCount++;
+                  continue;
+                }
+                hasPath = true;
+                visibleCount++;
+                targetCtx.moveTo(lvlScreenX + s.p0[0] * lvlScreenScale, lvlScreenY + s.p0[1] * lvlScreenScale);
+                targetCtx.lineTo(lvlScreenX + s.p1[0] * lvlScreenScale, lvlScreenY + s.p1[1] * lvlScreenScale);
+              }
+
+              const quads = b.quads;
+              for (let i = 0; i < quads.length; i++) {
+                const s = quads[i];
+                if (s.maxX < visMinX || s.minX > visMaxX || s.maxY < visMinY || s.minY > visMaxY) {
+                  culledCount++;
+                  continue;
+                }
+                hasPath = true;
+                visibleCount++;
+                targetCtx.moveTo(lvlScreenX + s.p0[0] * lvlScreenScale, lvlScreenY + s.p0[1] * lvlScreenScale);
+                targetCtx.quadraticCurveTo(
+                  lvlScreenX + s.pc[0] * lvlScreenScale, lvlScreenY + s.pc[1] * lvlScreenScale,
+                  lvlScreenX + s.p1[0] * lvlScreenScale, lvlScreenY + s.p1[1] * lvlScreenScale
+                );
+              }
+
+              const polys = b.polys;
+              for (let i = 0; i < polys.length; i++) {
+                const s = polys[i];
+                if (s.maxX < visMinX || s.minX > visMaxX || s.maxY < visMinY || s.minY > visMaxY) {
+                  culledCount++;
+                  continue;
+                }
+                hasPath = true;
+                visibleCount++;
+                const pts = s.pts;
+                for (let k = 0; k < pts.length; k++) {
+                  const sx = lvlScreenX + pts[k][0] * lvlScreenScale;
+                  const sy = lvlScreenY + pts[k][1] * lvlScreenScale;
+                  if (k === 0) targetCtx.moveTo(sx, sy);
+                  else targetCtx.lineTo(sx, sy);
+                }
+              }
+
+              if (hasPath) {
+                targetCtx.globalAlpha = clamp(b.alpha * tVis * contrastBoost, 0, 1);
+                targetCtx.lineWidth = Math.max(minPxW, pxW);
+                targetCtx.stroke();
+              }
+            }
+          } else {
+            // Sequential stride-by-stride path for live pen-tip playback
+            const strokes = levelData.strokes;
+            const drawLimit = Math.floor(strokes.length * clamp(progress, 0, 1));
+
+            for (let i = 0; i < drawLimit; i++) {
+              const s = strokes[i];
+              if (s.maxX < visMinX || s.minX > visMaxX || s.maxY < visMinY || s.minY > visMaxY) {
+                culledCount++;
+                continue;
+              }
+              const tVis = tierAlpha[s.tier];
+              if (tVis <= 0.015) {
+                culledCount++;
+                continue;
+              }
+              const pxW = s.w * lvlScreenScale;
+              if (pxW < 0.10) {
+                culledCount++;
+                continue;
+              }
+
+              visibleCount++;
+              targetCtx.strokeStyle = inkColor;
+              targetCtx.globalAlpha = clamp(s.alpha * tVis * contrastBoost, 0, 1);
+              targetCtx.lineWidth = Math.max(minPxW, pxW);
+
+              if (s.type === 'seg') {
+                const p0 = s.p0, p1 = s.p1;
+                targetCtx.beginPath();
+                targetCtx.moveTo(lvlScreenX + p0[0] * lvlScreenScale, lvlScreenY + p0[1] * lvlScreenScale);
+                targetCtx.lineTo(lvlScreenX + p1[0] * lvlScreenScale, lvlScreenY + p1[1] * lvlScreenScale);
+                targetCtx.stroke();
+              } else if (s.type === 'quad') {
+                const p0 = s.p0, pc = s.pc, p1 = s.p1;
+                targetCtx.beginPath();
+                targetCtx.moveTo(lvlScreenX + p0[0] * lvlScreenScale, lvlScreenY + p0[1] * lvlScreenScale);
+                targetCtx.quadraticCurveTo(
+                  lvlScreenX + pc[0] * lvlScreenScale, lvlScreenY + pc[1] * lvlScreenScale,
+                  lvlScreenX + p1[0] * lvlScreenScale, lvlScreenY + p1[1] * lvlScreenScale
+                );
+                targetCtx.stroke();
+              } else if (s.type === 'poly') {
+                const pts = s.pts;
+                targetCtx.beginPath();
+                for (let k = 0; k < pts.length; k++) {
+                  const sx = lvlScreenX + pts[k][0] * lvlScreenScale;
+                  const sy = lvlScreenY + pts[k][1] * lvlScreenScale;
+                  if (k === 0) targetCtx.moveTo(sx, sy);
+                  else targetCtx.lineTo(sx, sy);
+                }
+                targetCtx.stroke();
+              }
+            }
+
+            if (tr.level === state.anchorLevel && state.isPlaying && drawLimit > 0 && drawLimit < strokes.length) {
+              const tip = strokes[drawLimit - 1];
+              const tp = tip.type === 'poly' ? tip.pts[tip.pts.length - 1] : tip.p1;
+              penTipScreen = [lvlScreenX + tp[0] * lvlScreenScale, lvlScreenY + tp[1] * lvlScreenScale];
+            }
+          }
+        }
+
+        if (penTipScreen) {
+          targetCtx.globalAlpha = 0.9;
+          targetCtx.fillStyle = theme.accent;
+          targetCtx.beginPath();
+          targetCtx.arc(penTipScreen[0], penTipScreen[1], 3.4, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        if (!isExport) {
+          state.lastVisibleStrokes = visibleCount;
+          state.lastCulledStrokes = culledCount;
+        }
+
+        targetCtx.restore();
+        targetCtx.restore();
+      }
+
+      function drawPosterTypography(targetCtx, theme, sx, sy, sw, sh, ax, ay, aw, ah) {
+        targetCtx.save();
+
+        targetCtx.strokeStyle = theme.rule;
+        targetCtx.lineWidth = Math.max(0.8, sw * 0.0014);
+        targetCtx.strokeRect(ax, ay, aw, ah);
+
+        const tick = sw * 0.015;
+        targetCtx.strokeStyle = theme.ink;
+        targetCtx.globalAlpha = 0.45;
+        const corners = [
+          [ax, ay, -1, -1],
+          [ax + aw, ay, 1, -1],
+          [ax, ay + ah, -1, 1],
+          [ax + aw, ay + ah, 1, 1]
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx + dx * tick * 0.35, cy);
+          targetCtx.lineTo(cx + dx * tick * 1.15, cy);
+          targetCtx.moveTo(cx, cy + dy * tick * 0.35);
+          targetCtx.lineTo(cx, cy + dy * tick * 1.15);
+          targetCtx.stroke();
+        });
+
+        const microSize = Math.max(7.5, sw * 0.0155);
+        targetCtx.globalAlpha = 0.72;
+        targetCtx.fillStyle = theme.inkSoft;
+        targetCtx.font = `500 ${microSize}px "JetBrains Mono", monospace`;
+        targetCtx.textBaseline = 'middle';
+
+        const topY = sy + (ay - sy) * 0.54;
+        targetCtx.textAlign = 'left';
+        targetCtx.fillText('EDITION 01 · MIXED & DISCRETE INK', ax, topY);
+        targetCtx.textAlign = 'right';
+        targetCtx.fillText(`INFINITE DEPTH · ${formatLevelLabel(state.anchorLevel)} ↔ L∞`, ax + aw, topY);
+
+        const botTop = ay + ah;
+        const botH = (sy + sh) - botTop;
+
+        const titleSize = Math.max(13, sw * 0.044);
+        targetCtx.globalAlpha = 0.96;
+        targetCtx.fillStyle = theme.ink;
+        targetCtx.font = `600 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(
+          (state.title || 'THE INFINITE GAZE').toUpperCase(),
+          sx + sw * 0.5,
+          botTop + botH * 0.38
+        );
+
+        const ruleW = sw * 0.085;
+        targetCtx.strokeStyle = theme.accent;
+        targetCtx.globalAlpha = 0.75;
+        targetCtx.lineWidth = Math.max(1, sw * 0.0022);
+        targetCtx.beginPath();
+        targetCtx.moveTo(sx + sw * 0.5 - ruleW * 0.5, botTop + botH * 0.58);
+        targetCtx.lineTo(sx + sw * 0.5 + ruleW * 0.5, botTop + botH * 0.58);
+        targetCtx.stroke();
+
+        const subSize = Math.max(7, sw * 0.015);
+        targetCtx.globalAlpha = 0.72;
+        targetCtx.fillStyle = theme.inkSoft;
+        targetCtx.font = `400 ${subSize}px "JetBrains Mono", monospace`;
+        targetCtx.fillText(
+          (state.subtitle || '').toUpperCase(),
+          sx + sw * 0.5,
+          botTop + botH * 0.75
+        );
+
+        targetCtx.restore();
+      }
+
+      // =========================================================================
+      // 7. ANIMATION LOOP & STRIDE TELEMETRY
+      // =========================================================================
+      let lastTime = performance.now();
+      let telemetryClock = 0;
+
+      function updateTelemetry() {
+        const labelEl = document.getElementById('stageLabel');
+        const dotEl = document.getElementById('statusDot');
+        const progSlider = document.getElementById('progressSlider');
+        const progVal = document.getElementById('progressVal');
+        const counterEl = document.getElementById('strokeCounter');
+
+        progSlider.value = Math.round(state.progress * 1000);
+        progVal.textContent = `${Math.round(state.progress * 100)}%`;
+
+        const lvlStr = formatLevelLabel(state.anchorLevel);
+        const recSideStr = (-eyeSideForLevel(state.anchorLevel)) > 0 ? 'RIGHT EYE' : 'LEFT EYE';
+
+        if (state.isPlaying && state.progress < 1.0) {
+          dotEl.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0';
+          const anchorData = levelCache.get(state.anchorLevel);
+          const strokes = anchorData ? anchorData.strokes : [];
+          const idx = Math.min(strokes.length - 1, Math.max(0, Math.floor(state.progress * strokes.length)));
+          const curStroke = strokes[idx];
+          const stageIdx = curStroke ? curStroke.stage : 0;
+          labelEl.textContent = STAGE_NAMES[stageIdx] || STAGE_NAMES[0];
+        } else if (state.cameraMode === 'cinematic') {
+          dotEl.className = state.cinePlaying
+            ? 'w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0'
+            : 'w-2 h-2 rounded-full bg-stone-400 shrink-0';
+          const dirTxt = state.cineDirection > 0 ? 'ZOOM IN' : 'ZOOM OUT';
+          labelEl.textContent = `CINEMATIC ${dirTxt} · ${lvlStr} · ${recSideStr}`;
+        } else {
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          labelEl.textContent = `FREE EXPLORE · ${lvlStr} · SCROLL OR TAP EYE`;
+        }
+
+        if (counterEl) {
+          counterEl.textContent = `${state.lastVisibleStrokes.toLocaleString()} VISIBLE · ${state.lastCulledStrokes.toLocaleString()} PRUNED`;
+        }
+
+        document.getElementById('resetViewBtn').textContent = `${lvlStr} · ${state.camZoom.toFixed(1)}×`;
+      }
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.cameraMode === 'cinematic') {
+          const desiredVel = state.cinePlaying ? state.cineDirection * state.cineSpeed : 0;
+          const velEase = 1 - Math.pow(0.008, dt);
+          state.cineVelocity = lerp(state.cineVelocity, desiredVel, velEase);
+          state.cineU += state.cineVelocity * dt;
+
+          const pose = evaluateCinematicPose(state.cineU);
+
+          if (pose.level !== state.anchorLevel) {
+            const diff = pose.level - state.anchorLevel;
+            if (Math.abs(diff) <= 3) {
+              const step = diff > 0 ? 1 : -1;
+              for (let s = 0; s < Math.abs(diff); s++) rebaseAnchor(step);
+            } else {
+              state.anchorLevel = pose.level;
+              syncLevelBuffer();
+            }
+          }
+
+          state.cineBlend = Math.min(1.0, state.cineBlend + dt * 2.4);
+          const trackEase = state.cineBlend < 0.99 ? (1 - Math.pow(0.002, dt)) : 1.0;
+
+          state.camX = lerp(state.camX, pose.camX, trackEase);
+          state.camY = lerp(state.camY, pose.camY, trackEase);
+          state.camZoom = lerp(state.camZoom, pose.camZoom, trackEase);
+          state.targetCamX = state.camX;
+          state.targetCamY = state.camY;
+          state.targetCamZoom = state.camZoom;
+        } else {
+          const ease = 1 - Math.pow(0.0008, dt);
+          state.camX = lerp(state.camX, state.targetCamX, ease);
+          state.camY = lerp(state.camY, state.targetCamY, ease);
+          state.camZoom = lerp(state.camZoom, state.targetCamZoom, ease);
+          maintainFreeModeRebase();
+        }
+
+        if (state.isPlaying) {
+          state.progress += dt * state.playSpeed;
+          if (state.progress >= 1.0) {
+            state.progress = 1.0;
+            state.isPlaying = false;
+            syncPlayButton();
+          }
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        renderScene(ctx, viewW, viewH, { isExport: false });
+        ctx.restore();
+
+        if (state.isPlaying) {
+          updateTelemetry();
+        } else {
+          telemetryClock += dt;
+          if (telemetryClock >= 0.14) {
+            telemetryClock = 0;
+            updateTelemetry();
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 8. INTERACTIVE INFINITE CAMERA (FREE EXPLORE + CINEMATIC SWITCHING)
+      // =========================================================================
+      function setCameraMode(mode, silent) {
+        if (mode === state.cameraMode && !silent) return;
+        state.cameraMode = mode;
+
+        if (mode === 'cinematic') {
+          const frac = clamp(Math.log(Math.max(0.2, state.camZoom)) / LOG_INV_RATIO, 0, 0.999);
+          state.cineU = state.anchorLevel + frac;
+          state.cineBlend = 0.0;
+          state.cineVelocity = 0;
+          state.cinePlaying = true;
+          if (state.progress < 1.0) {
+            state.progress = 1.0;
+            state.isPlaying = false;
+            syncPlayButton();
+          }
+        } else {
+          state.targetCamX = state.camX;
+          state.targetCamY = state.camY;
+          state.targetCamZoom = state.camZoom;
+        }
+
+        syncModeUI();
+        updateTelemetry();
+      }
+
+      function syncModeUI() {
+        const isCine = state.cameraMode === 'cinematic';
+
+        document.getElementById('modeFreeBtn').className = isCine
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold text-stone-300 hover:text-white transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-200 text-stone-950 transition whitespace-nowrap';
+        document.getElementById('modeCineBtn').className = isCine
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-200 text-stone-950 transition whitespace-nowrap'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold text-stone-300 hover:text-white transition whitespace-nowrap';
+
+        const freeGroup = document.getElementById('freeDockGroup');
+        const cineGroup = document.getElementById('cineDockGroup');
+        freeGroup.classList.toggle('hidden', isCine);
+        freeGroup.classList.toggle('flex', !isCine);
+        cineGroup.classList.toggle('hidden', !isCine);
+        cineGroup.classList.toggle('flex', isCine);
+
+        document.getElementById('drawerFreeBtn').className = isCine
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-white/10 bg-white/5 text-stone-300 hover:bg-white/10'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-200/60 bg-amber-200/15 text-amber-200';
+        document.getElementById('drawerCineBtn').className = isCine
+          ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-200/60 bg-amber-200/15 text-amber-200'
+          : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition border border-white/10 bg-white/5 text-stone-300 hover:bg-white/10';
+
+        syncCinematicControlsUI();
+      }
+
+      function syncCinematicControlsUI() {
+        const isIn = state.cineDirection > 0;
+        document.getElementById('cineDirInBtn').className = isIn
+          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-amber-200/60 bg-white/10 text-stone-100'
+          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-white/10 bg-white/5 text-stone-400 hover:bg-white/10';
+        document.getElementById('cineDirOutBtn').className = !isIn
+          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-amber-200/60 bg-white/10 text-stone-100'
+          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-mono-tech transition border border-white/10 bg-white/5 text-stone-400 hover:bg-white/10';
+
+        document.getElementById('cineFlipBtn').textContent = isIn ? '↓ In' : '↑ Out';
+        document.getElementById('cineSpeedPill').textContent = `${state.cineSpeed.toFixed(2)}×`;
+        document.getElementById('cineSpeedVal').textContent = `${state.cineSpeed.toFixed(2)}×`;
+        document.getElementById('cineSpeedSlider').value = Math.round(state.cineSpeed * 100);
+
+        const playIcon = document.getElementById('cinePlayIcon');
+        const playText = document.getElementById('cinePlayText');
+        if (state.cinePlaying) {
+          playIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+          playText.textContent = 'Playing';
+        } else {
+          playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+          playText.textContent = 'Paused';
+        }
+      }
+
+      function stepInfiniteLevel(delta) {
+        if (state.cameraMode === 'cinematic') setCameraMode('free', true);
+        if (delta > 0) {
+          const recSide = -eyeSideForLevel(state.anchorLevel);
+          state.targetCamX = recSide * REC_OX;
+          state.targetCamY = REC_OY;
+          state.targetCamZoom = 1 / REC_RATIO;
+        } else {
+          rebaseAnchor(-1);
+          state.targetCamX = 0;
+          state.targetCamY = 0;
+          state.targetCamZoom = 1.0;
+        }
+      }
+
+      function resetToOriginLevel() {
+        state.anchorLevel = 0;
+        syncLevelBuffer();
+        state.camX = 0;
+        state.camY = 0;
+        state.camZoom = 1.0;
+        state.targetCamX = 0;
+        state.targetCamY = 0;
+        state.targetCamZoom = 1.0;
+        state.cineU = 0.0;
+        state.cineBlend = 1.0;
+        updateTelemetry();
+      }
+
+      let isDragging = false;
+      let dragMoved = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let activePointers = new Map();
+      let initialPinchDist = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (state.cameraMode === 'cinematic') {
+          setCameraMode('free');
+        }
+
+        if (activePointers.size === 1) {
+          isDragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragCamStartX = state.targetCamX;
+          dragCamStartY = state.targetCamY;
+        } else if (activePointers.size === 2) {
+          isDragging = false;
+          const pts = Array.from(activePointers.values());
+          initialPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          initialPinchZoom = state.targetCamZoom;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && initialPinchDist > 0) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const factor = dist / initialPinchDist;
+          state.targetCamZoom = clamp(initialPinchZoom * factor, 0.12, 16);
+          return;
+        }
+
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (Math.hypot(dx, dy) > 5) dragMoved = true;
+
+          const worldScale = getArtworkViewport(viewW, viewH, false).baseScale * state.camZoom;
+          state.targetCamX = dragCamStartX - dx / worldScale;
+          state.targetCamY = dragCamStartY - dy / worldScale;
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) initialPinchDist = 0;
+
+        if (isDragging && !dragMoved) {
+          const recSide = -eyeSideForLevel(state.anchorLevel);
+          const childCx = recSide * REC_OX;
+          const childCy = REC_OY;
+          const vp = getArtworkViewport(viewW, viewH, false);
+          const worldScale = vp.baseScale * state.camZoom;
+          const wx = state.camX + (e.clientX - vp.centerX) / worldScale;
+          const wy = state.camY + (e.clientY - vp.centerY) / worldScale;
+          if (Math.hypot(wx - childCx, wy - childCy) < REC_RATIO * 1.25) {
+            stepInfiniteLevel(1);
+          }
+        }
+        isDragging = false;
+      });
+
+      canvas.addEventListener('pointercancel', (e) => {
+        activePointers.delete(e.pointerId);
+        isDragging = false;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (state.cameraMode === 'cinematic') {
+          setCameraMode('free');
+        }
+        const zoomIn = e.deltaY < 0;
+        const factor = zoomIn ? 1.18 : 1 / 1.18;
+
+        const vp = getArtworkViewport(viewW, viewH, false);
+        const worldScale = vp.baseScale * state.camZoom;
+        const mouseWX = state.camX + (e.clientX - vp.centerX) / worldScale;
+        const mouseWY = state.camY + (e.clientY - vp.centerY) / worldScale;
+
+        const nextZoom = clamp(state.targetCamZoom * factor, 0.14, 16);
+        const ratio = nextZoom / state.targetCamZoom;
+        state.targetCamX = mouseWX - (mouseWX - state.targetCamX) / ratio;
+        state.targetCamY = mouseWY - (mouseWY - state.targetCamY) / ratio;
+        state.targetCamZoom = nextZoom;
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        if (e.key === 'Escape' && drawerOpen) {
+          setDrawer(false);
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.cameraMode === 'cinematic') {
+            state.cinePlaying = !state.cinePlaying;
+            syncCinematicControlsUI();
+            updateTelemetry();
+          } else {
+            document.getElementById('replayBtn').click();
+          }
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCameraMode(state.cameraMode === 'cinematic' ? 'free' : 'cinematic');
+        } else if (e.key === 'r' || e.key === 'R') {
+          state.cineDirection = -state.cineDirection;
+          if (state.cameraMode !== 'cinematic') setCameraMode('cinematic');
+          state.cinePlaying = true;
+          syncCinematicControlsUI();
+          updateTelemetry();
+        } else if (e.key === '0') {
+          resetToOriginLevel();
+        } else if (e.key === '+' || e.key === '=') {
+          document.getElementById('zoomInBtn').click();
+        } else if (e.key === '-' || e.key === '_') {
+          document.getElementById('zoomOutBtn').click();
+        }
+      });
+
+      // =========================================================================
+      // 9. PRINT-READY HIGH-RES PNG & VECTOR SVG EXPORTERS
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', '-translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', '-translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      function exportHighResPNG() {
+        try {
+          const outW = 2400;
+          const outH = state.posterMode ? 3200 : 2400;
+          const off = document.createElement('canvas');
+          off.width = outW;
+          off.height = outH;
+          const octx = off.getContext('2d', { alpha: false });
+          renderScene(octx, outW, outH, { isExport: true });
+
+          const link = document.createElement('a');
+          link.download = `infinite-gaze-${state.theme}-print.png`;
+          link.href = off.toDataURL('image/png');
+          link.click();
+          showToast(`Exported ${outW}×${outH} Print PNG!`);
+        } catch (err) {
+          console.error(err);
+          showToast('Export encountered an issue.');
+        }
+      }
+
+      function exportVectorSVG() {
+        try {
+          const theme = getActivePalette();
+          const w = 1200;
+          const h = state.posterMode ? 1600 : 1200;
+
+          const padX = state.posterMode ? w * 0.075 : 0;
+          const padTop = state.posterMode ? h * 0.088 : 0;
+          const padBot = state.posterMode ? h * 0.165 : 0;
+          const aw = w - padX * 2;
+          const ah = h - padTop - padBot;
+          const baseScale = Math.min(aw, ah) * (state.posterMode ? 0.455 : 0.42);
+          const worldScale = baseScale * state.camZoom;
+          const cx = padX + aw * 0.5;
+          const cy = padTop + ah * 0.5;
+
+          const fmt = (n) => n.toFixed(2);
+          const parts = [];
+          parts.push(`<?xml version="1.0" encoding="UTF-8"?>`);
+          parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`);
+          parts.push(`<defs><clipPath id="artClip"><rect x="${fmt(padX)}" y="${fmt(padTop)}" width="${fmt(aw)}" height="${fmt(ah)}"/></clipPath></defs>`);
+          parts.push(`<rect width="${w}" height="${h}" fill="${theme.paper}"/>`);
+
+          if (state.posterMode) {
+            parts.push(`<rect x="${fmt(padX)}" y="${fmt(padTop)}" width="${fmt(aw)}" height="${fmt(ah)}" fill="none" stroke="${theme.ink}" stroke-opacity="0.25" stroke-width="1.4"/>`);
+            parts.push(`<text x="${fmt(padX)}" y="${fmt(padTop * 0.56)}" font-family="monospace" font-size="18" fill="${theme.inkSoft}" opacity="0.72">EDITION 01 · MIXED &amp; DISCRETE INK</text>`);
+            parts.push(`<text x="${fmt(padX + aw)}" y="${fmt(padTop * 0.56)}" text-anchor="end" font-family="monospace" font-size="18" fill="${theme.inkSoft}" opacity="0.72">INFINITE DEPTH · ${formatLevelLabel(state.anchorLevel)} ↔ L∞</text>`);
+            const botTop = padTop + ah;
+            const safeTitle = (state.title || 'THE INFINITE GAZE').replace(/[<>&]/g, '');
+            const safeSub = (state.subtitle || '').replace(/[<>&]/g, '');
+            parts.push(`<text x="${fmt(w * 0.5)}" y="${fmt(botTop + padBot * 0.42)}" text-anchor="middle" font-family="Georgia, serif" font-size="52" font-weight="600" fill="${theme.ink}">${safeTitle.toUpperCase()}</text>`);
+            parts.push(`<line x1="${fmt(w * 0.455)}" y1="${fmt(botTop + padBot * 0.58)}" x2="${fmt(w * 0.545)}" y2="${fmt(botTop + padBot * 0.58)}" stroke="${theme.accent}" stroke-width="2.2" opacity="0.8"/>`);
+            parts.push(`<text x="${fmt(w * 0.5)}" y="${fmt(botTop + padBot * 0.76)}" text-anchor="middle" font-family="monospace" font-size="17" fill="${theme.inkSoft}" opacity="0.72">${safeSub.toUpperCase()}</text>`);
+          }
+
+          parts.push(`<g clip-path="url(#artClip)" fill="none" stroke="${theme.ink}" stroke-linecap="round" stroke-linejoin="round">`);
+
+          const bufferedTransforms = computeBufferedLevelTransforms(state.anchorLevel);
+          let exportedCount = 0;
+
+          for (let li = 0; li < bufferedTransforms.length; li++) {
+            const tr = bufferedTransforms[li];
+            const levelData = levelCache.get(tr.level);
+            if (!levelData) continue;
+
+            const lvlScale = tr.scale * worldScale;
+            if (lvlScale < 2.2) continue;
+
+            const parentVis = 1 - smoothstep(2.35, 3.25, lvlScale / baseScale);
+            if (parentVis <= 0.02) continue;
+
+            const lvlX = cx + (tr.cx - state.camX) * worldScale;
+            const lvlY = cy + (tr.cy - state.camY) * worldScale;
+            const invS = 1 / lvlScale;
+            const visMinX = (padX - 40 - lvlX) * invS;
+            const visMaxX = (padX + aw + 40 - lvlX) * invS;
+            const visMinY = (padTop - 40 - lvlY) * invS;
+            const visMaxY = (padTop + ah + 40 - lvlY) * invS;
+            if (visMaxX < -1.06 || visMinX > 1.06 || visMaxY < -1.06 || visMinY > 1.06) continue;
+
+            // Paper mask polygon so outer strokes never bleed into nested child portraits
+            if (li > 0 && lvlScale > 3.5) {
+              const polyPts = HEAD_POLY.map(p => `${fmt(lvlX + p[0] * lvlScale)},${fmt(lvlY + p[1] * lvlScale)}`).join(' ');
+              parts.push(`<polygon points="${polyPts}" fill="${theme.paper}" stroke="none"/>`);
+            }
+
+            const tierAlpha = [
+              smoothstep(2.0, 6.0, lvlScale) * parentVis,
+              smoothstep(14, 48, lvlScale) * parentVis,
+              smoothstep(40, 110, lvlScale) * parentVis
+            ];
+
+            const strokes = levelData.strokes;
+            for (let i = 0; i < strokes.length; i++) {
+              const s = strokes[i];
+              if (s.maxX < visMinX || s.minX > visMaxX || s.maxY < visMinY || s.minY > visMaxY) continue;
+              const tVis = tierAlpha[s.tier];
+              if (tVis <= 0.03) continue;
+
+              const sw = Math.max(0.35, s.w * lvlScale).toFixed(2);
+              const op = (s.alpha * tVis).toFixed(2);
+              exportedCount++;
+
+              if (s.type === 'seg') {
+                parts.push(`<line x1="${fmt(lvlX + s.p0[0] * lvlScale)}" y1="${fmt(lvlY + s.p0[1] * lvlScale)}" x2="${fmt(lvlX + s.p1[0] * lvlScale)}" y2="${fmt(lvlY + s.p1[1] * lvlScale)}" stroke-width="${sw}" stroke-opacity="${op}"/>`);
+              } else if (s.type === 'quad') {
+                parts.push(`<path d="M${fmt(lvlX + s.p0[0] * lvlScale)} ${fmt(lvlY + s.p0[1] * lvlScale)} Q${fmt(lvlX + s.pc[0] * lvlScale)} ${fmt(lvlY + s.pc[1] * lvlScale)} ${fmt(lvlX + s.p1[0] * lvlScale)} ${fmt(lvlY + s.p1[1] * lvlScale)}" stroke-width="${sw}" stroke-opacity="${op}"/>`);
+              } else if (s.type === 'poly') {
+                const d = s.pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${fmt(lvlX + p[0] * lvlScale)} ${fmt(lvlY + p[1] * lvlScale)}`).join(' ');
+                parts.push(`<path d="${d}" stroke-width="${sw}" stroke-opacity="${op}"/>`);
+              }
+            }
+          }
+
+          parts.push(`</g></svg>`);
+
+          const blob = new Blob([parts.join('\n')], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = `infinite-gaze-${formatLevelLabel(state.anchorLevel)}-${state.theme}.svg`;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Exported ${exportedCount.toLocaleString()} Visible Vector Strokes (SVG)!`);
+        } catch (err) {
+          console.error(err);
+          showToast('SVG export encountered an issue.');
+        }
+      }
+
+      // =========================================================================
+      // 10. UI EVENT WIRING
+      // =========================================================================
+      function syncPlayButton() {
+        const text = document.getElementById('replayText');
+        const icon = document.getElementById('replayIcon');
+        if (state.isPlaying) {
+          text.textContent = 'Pause';
+          icon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+        } else {
+          text.textContent = 'Stride';
+          icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        }
+      }
+
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        if (state.isPlaying) {
+          state.isPlaying = false;
+        } else {
+          if (state.progress >= 0.995) {
+            state.progress = 0;
+          }
+          state.isPlaying = true;
+        }
+        syncPlayButton();
+        updateTelemetry();
+      });
+
+      // Top quick zoom & reset controls
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        if (state.cameraMode === 'cinematic') setCameraMode('free', true);
+        state.targetCamZoom = clamp(state.targetCamZoom * 1.45, 0.14, 16);
+      });
+
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        if (state.cameraMode === 'cinematic') setCameraMode('free', true);
+        state.targetCamZoom = clamp(state.targetCamZoom / 1.45, 0.14, 16);
+      });
+
+      document.getElementById('resetViewBtn').addEventListener('click', resetToOriginLevel);
+
+      // Mode switching (Dock & Atelier Drawer)
+      document.getElementById('modeFreeBtn').addEventListener('click', () => setCameraMode('free'));
+      document.getElementById('modeCineBtn').addEventListener('click', () => setCameraMode('cinematic'));
+      document.getElementById('drawerFreeBtn').addEventListener('click', () => setCameraMode('free'));
+      document.getElementById('drawerCineBtn').addEventListener('click', () => setCameraMode('cinematic'));
+
+      // Free Mode infinite step In / Out buttons
+      document.getElementById('stepInBtn').addEventListener('click', () => stepInfiniteLevel(1));
+      document.getElementById('stepOutBtn').addEventListener('click', () => stepInfiniteLevel(-1));
+
+      // Cinematic Mode Play/Pause, Direction Flip, and Speed Cycle
+      document.getElementById('cinePlayBtn').addEventListener('click', () => {
+        state.cinePlaying = !state.cinePlaying;
+        syncCinematicControlsUI();
+        updateTelemetry();
+      });
+
+      document.getElementById('cineFlipBtn').addEventListener('click', () => {
+        state.cineDirection = -state.cineDirection;
+        if (!state.cinePlaying) state.cinePlaying = true;
+        syncCinematicControlsUI();
+        updateTelemetry();
+      });
+
+      document.getElementById('cineDirInBtn').addEventListener('click', () => {
+        state.cineDirection = 1;
+        if (state.cameraMode !== 'cinematic') setCameraMode('cinematic');
+        state.cinePlaying = true;
+        syncCinematicControlsUI();
+      });
+
+      document.getElementById('cineDirOutBtn').addEventListener('click', () => {
+        state.cineDirection = -1;
+        if (state.cameraMode !== 'cinematic') setCameraMode('cinematic');
+        state.cinePlaying = true;
+        syncCinematicControlsUI();
+      });
+
+      const SPEED_PRESETS = [0.25, 0.55, 1.0, 1.65];
+      document.getElementById('cineSpeedPill').addEventListener('click', () => {
+        const next = SPEED_PRESETS.find(s => s > state.cineSpeed + 0.05) || SPEED_PRESETS[0];
+        state.cineSpeed = next;
+        syncCinematicControlsUI();
+      });
+
+      document.getElementById('cineSpeedSlider').addEventListener('input', (e) => {
+        state.cineSpeed = Number(e.target.value) / 100;
+        syncCinematicControlsUI();
+      });
+
+      document.getElementById('cineBreathSlider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.cineBreath = pct / 100;
+        document.getElementById('cineBreathVal').textContent = `${pct}%`;
+      });
+
+      // Studio Drawer open/close
+      const drawer = document.getElementById('studioDrawer');
+      let drawerOpen = false;
+      function setDrawer(open) {
+        drawerOpen = open;
+        if (open) {
+          drawer.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+          drawer.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+        } else {
+          drawer.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+          drawer.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+        }
+      }
+
+      document.getElementById('toggleDrawerBtn').addEventListener('click', () => setDrawer(!drawerOpen));
+      document.getElementById('closeDrawerBtn').addEventListener('click', () => setDrawer(false));
+
+      // Theme buttons & automatic contrast readout
+      function syncContrastUI() {
+        const pal = getActivePalette();
+        const badge = document.getElementById('contrastBadge');
+        const picker = document.getElementById('customBgPicker');
+        const resetBtn = document.getElementById('resetBgBtn');
+        if (badge) {
+          badge.textContent = `${pal.contrastRatio.toFixed(1)}:1 AUTO CONTRAST`;
+        }
+        if (picker && picker.value.toLowerCase() !== pal.paper.toLowerCase()) {
+          picker.value = pal.paper;
+        }
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', !state.customBg);
+        }
+      }
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          state.customBg = null;
+          document.querySelectorAll('.theme-btn').forEach(b => {
+            if (b.dataset.theme === state.theme) {
+              b.className = 'theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-amber-200/60 bg-white/10 text-stone-100';
+            } else {
+              b.className = 'theme-btn px-3 py-2 rounded-xl border text-left text-xs font-medium transition flex items-center gap-2 border-white/10 bg-white/5 text-stone-300 hover:bg-white/10';
+            }
+          });
+          syncContrastUI();
+        });
+      });
+
+      document.getElementById('customBgPicker').addEventListener('input', (e) => {
+        state.customBg = e.target.value;
+        syncContrastUI();
+      });
+
+      document.getElementById('resetBgBtn').addEventListener('click', () => {
+        state.customBg = null;
+        syncContrastUI();
+      });
+
+      // Art direction sliders
+      document.getElementById('lightSlider').addEventListener('input', (e) => {
+        state.lightAngleDeg = Number(e.target.value);
+        document.getElementById('lightVal').textContent = `${state.lightAngleDeg}°`;
+        rebuildArtwork();
+      });
+
+      document.getElementById('densitySlider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.density = pct / 100;
+        document.getElementById('densityVal').textContent = `${pct}%`;
+        rebuildArtwork();
+      });
+
+      document.getElementById('soulSlider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.soul = pct / 100;
+        document.getElementById('soulVal').textContent = `${pct}%`;
+        rebuildArtwork();
+      });
+
+      document.getElementById('progressSlider').addEventListener('input', (e) => {
+        state.isPlaying = false;
+        syncPlayButton();
+        state.progress = Number(e.target.value) / 1000;
+        updateTelemetry();
+      });
+
+      // Poster Mode toggle
+      document.getElementById('posterToggle').addEventListener('click', () => {
+        state.posterMode = !state.posterMode;
+        const btn = document.getElementById('posterToggle');
+        const knob = document.getElementById('posterKnob');
+        const meta = document.getElementById('posterMetaInputs');
+        btn.setAttribute('aria-checked', String(state.posterMode));
+        if (state.posterMode) {
+          btn.classList.add('bg-amber-200/80');
+          btn.classList.remove('bg-white/15');
+          knob.classList.add('translate-x-6');
+          knob.classList.remove('translate-x-1');
+          meta.style.display = 'block';
+        } else {
+          btn.classList.remove('bg-amber-200/80');
+          btn.classList.add('bg-white/15');
+          knob.classList.remove('translate-x-6');
+          knob.classList.add('translate-x-1');
+          meta.style.display = 'none';
+        }
+      });
+
+      document.getElementById('titleInput').addEventListener('input', (e) => {
+        state.title = e.target.value;
+      });
+      document.getElementById('subtitleInput').addEventListener('input', (e) => {
+        state.subtitle = e.target.value;
+      });
+
+      document.getElementById('exportPngBtn').addEventListener('click', exportHighResPNG);
+      document.getElementById('exportSvgBtn').addEventListener('click', exportVectorSVG);
+
+      // =========================================================================
+      // 11. BOOTSTRAP ON WINDOW LOAD
+      // =========================================================================
+      window.addEventListener('resize', resizeCanvas);
+
+      let started = false;
+      function startApp() {
+        if (started) return;
+        started = true;
+
+        resizeCanvas();
+        rebuildArtwork();
+        syncModeUI();
+        syncContrastUI();
+
+        state.progress = 0.02;
+        state.isPlaying = true;
+        syncPlayButton();
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        renderScene(ctx, viewW, viewH, { isExport: false });
+        ctx.restore();
+        updateTelemetry();
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            renderScene(ctx, viewW, viewH, { isExport: false });
+            ctx.restore();
+          });
+        }
+
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'complete') {
+        startApp();
+      } else {
+        window.addEventListener('load', startApp);
+      }
+    })();
+  </script>
+</body>
+</html>
