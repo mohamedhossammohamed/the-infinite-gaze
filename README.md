@@ -1,15 +1,15 @@
 # The Infinite Gaze
 
-Interactive recursive classical male portrait crafted procedurally from jagged hand-inked contours and 7-level Asaro-plane chiaroscuro strides.
+Interactive infinite-zoom recursive optical illusion crafted procedurally from jagged hand-inked contours and smooth chiaroscuro strides.
 
 **Live Demo:** https://mohamedhossammohamed.github.io/the-infinite-gaze/
 
 ## Features
 
-- **Unbroken Infinite Recursion:** Zoom seamlessly inward through alternating left/right eye portals or outward to parent levels (`L-∞ ↔ L+∞`) with a `16`-level pre-generated buffer (`L-5..L+10`) and full-opacity deep rendering so transitions stay spotless at any zoom speed.
-- **7-Level Asaro-Plane Chiaroscuro & Jagged-Stride Engine:** Sculpted classical male anatomy (flat temples, prominent cheekbones, deep-set eye, sculpted nose, un-outlined male mouth with mentolabial shadow, strong jaw) modeled across 7 engraving tonal levels from pure highlights to deep ambient occlusion crevices.
-- **Free Explore & Cinematic Loop:** Pan, pinch/scroll to zoom, tap the recursive eye socket to dive inward, or toggle Cinematic mode for an eased eye-focus loop in either direction.
-- **Atelier Controls & Ultra-High-Res Export:** Switch between curated print editions (*Archival Ivory*, *Gallery Pure*, *Noir Bone Ink*, *Riso Indigo*) or pick any custom background color with automatic high-contrast ink adaptation, customize poster typography, and export `4200×5600` Print PNG or layered Vector SVG.
+- **Illusion-First Infinite Recursion:** Opens directly into a smooth infinite zoom loop across alternating left/right eye portals (`L-∞ ↔ L+∞`) backed by a `16`-level pre-generated buffer (`L-5..L+10`) and full-opacity deep rendering so transitions stay spotless at any speed.
+- **Balanced Male-to-Neutral Contour Portrait:** Clean, natural, gender-neutral contour anatomy (rounded oval cranium, soft cheekbones, poised gaze, refined jawline) shaded with directional jagged ink strides tuned for smooth 60 FPS motion.
+- **One-Click Speed Presets & Non-Overlapping Retractable Sidebar:** Switch instantly between *Slow Drift* (`0.22×`), *Smooth Glide* (`0.55×`), *Fast Rush* (`1.25×`), and *Hyper Dive* (`2.20×`), flip direction, or switch to *Free Scroll*. Settings live in a plain-sight right sidebar that retracts and resizes the canvas cleanly without covering the artwork.
+- **Print Editions & Ultra-High-Res Export:** Switch between curated print editions (*Archival Ivory*, *Gallery Pure*, *Noir Bone Ink*, *Riso Indigo*) or pick any custom background color with automatic high-contrast ink adaptation, customize poster typography, and export `4200×5600` Print PNG or layered Vector SVG.
 
 ## Controls
 
