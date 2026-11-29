@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="The Infinite Gaze — Interactive recursive gender-neutral portrait crafted from jagged hand-inked strides." />
+  <meta name="description" content="The Infinite Gaze — Interactive recursive classical male portrait crafted from jagged hand-inked strides." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141312'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='12' fill='none' stroke='%23e6d5b8' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7.5' fill='%23e6d5b8'/%3E%3Ccircle cx='35' cy='29' r='2.3' fill='%23141312'/%3E%3C/svg%3E" />
   <title>The Infinite Gaze — Recursive Jagged-Stride Portrait</title>
   <!-- Tailwind CSS for responsive studio UI -->
@@ -165,7 +165,7 @@
       <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-mono-tech uppercase tracking-wider text-stone-300">Infinite Camera</span>
-          <span id="bufferBadge" class="text-[10px] font-mono-tech text-emerald-300/90">BUF L-3..L+8</span>
+          <span id="bufferBadge" class="text-[10px] font-mono-tech text-emerald-300/90">BUF L-5..L+10</span>
         </div>
 
         <!-- Mode Selector -->
@@ -537,13 +537,13 @@
       // =========================================================================
       // 2. APPLICATION STATE, INFINITE BUFFER & CAMERA RIG
       // =========================================================================
-      const REC_RATIO = 0.168;
+      const REC_RATIO = 0.155;
       const REC_OX = 0.305;
-      const REC_OY = -0.015;
+      const REC_OY = -0.010;
       const LOG_INV_RATIO = Math.log(1 / REC_RATIO);
 
-      const OUTER_BUFFER = 3;
-      const INNER_BUFFER = 8;
+      const OUTER_BUFFER = 5;
+      const INNER_BUFFER = 10;
 
       const state = {
         theme: 'archival',
@@ -612,7 +612,7 @@
       function maintainFreeModeRebase() {
         let safety = 0;
         while (safety++ < 6) {
-          if (state.camZoom < 0.44 && state.targetCamZoom < 0.62) {
+          if (state.camZoom < 0.42 && state.targetCamZoom < 0.60) {
             rebaseAnchor(-1);
             continue;
           }
@@ -620,7 +620,7 @@
           const ox = recSide * REC_OX;
           const oy = REC_OY;
           const distToChild = Math.hypot(state.camX - ox, state.camY - oy);
-          if (state.camZoom > 2.95 && state.targetCamZoom > 2.60 && distToChild < 0.48) {
+          if (state.camZoom > 3.10 && state.targetCamZoom > 2.75 && distToChild < 0.48) {
             rebaseAnchor(1);
             continue;
           }
@@ -717,136 +717,137 @@
       }
 
       // =========================================================================
-      // 4. CLASSICAL GENDER-NEUTRAL HUMAN GEOMETRY & 3D CHIAROSCURO LIGHT FIELD
+      // 4. CLASSICAL MALE HUMAN ANATOMY & ASARO-PLANE 3D LIGHT FIELD
       // =========================================================================
-      // Classical 3:4 androgynous human facial proportion: balanced forehead,
-      // sculpted cheekbones, refined jawline, and poised rounded chin.
+      // Sculpted classical male skull: flat angled temples, prominent cheekbones,
+      // decisive masculine jaw angle (gonion), and strong squared chin.
       const HEAD_CONTROL_PTS = [
-        [0.00, -0.94],
-        [0.40, -0.89],
-        [0.65, -0.70],
-        [0.73, -0.38],
-        [0.72, -0.04],
-        [0.68,  0.22],
-        [0.59,  0.46],
-        [0.46,  0.68],
-        [0.27,  0.86],
-        [0.11,  0.945],
-        [-0.11, 0.945],
-        [-0.27, 0.86],
-        [-0.46, 0.68],
-        [-0.59, 0.46],
-        [-0.68, 0.22],
-        [-0.72, -0.04],
-        [-0.73, -0.38],
-        [-0.65, -0.70],
-        [-0.40, -0.89]
+        [0.00, -0.95],
+        [0.37, -0.91],
+        [0.59, -0.76],
+        [0.67, -0.48],
+        [0.68, -0.22],
+        [0.71, -0.02],
+        [0.67,  0.20],
+        [0.61,  0.44],
+        [0.56,  0.62],
+        [0.38,  0.83],
+        [0.20,  0.94],
+        [-0.20, 0.94],
+        [-0.38, 0.83],
+        [-0.56, 0.62],
+        [-0.61, 0.44],
+        [-0.67, 0.20],
+        [-0.71, -0.02],
+        [-0.68, -0.22],
+        [-0.67, -0.48],
+        [-0.59, -0.76],
+        [-0.37, -0.91]
       ];
 
       const HEAD_POLY = sampleCatmullRom(HEAD_CONTROL_PTS, true, 12);
 
       function headHalfWidthAt(y) {
-        if (y <= -0.94 || y >= 0.96) return 0;
-        if (y < -0.38) {
-          const t = clamp((y - (-0.94)) / (-0.38 - (-0.94)), 0, 1);
-          return 0.73 * Math.pow(Math.sin(t * Math.PI * 0.5), 0.56);
-        } else if (y < 0.22) {
-          const t = (y - (-0.38)) / (0.22 - (-0.38));
-          return lerp(0.73, 0.68, Math.pow(t, 1.45));
-        } else if (y < 0.68) {
-          const t = (y - 0.22) / (0.68 - 0.22);
-          return lerp(0.68, 0.46, Math.pow(t, 1.15));
+        if (y <= -0.95 || y >= 0.96) return 0;
+        if (y < -0.48) {
+          const t = clamp((y - (-0.95)) / (-0.48 - (-0.95)), 0, 1);
+          return 0.67 * Math.pow(Math.sin(t * Math.PI * 0.5), 0.56);
+        } else if (y < -0.02) {
+          const t = (y - (-0.48)) / (-0.02 - (-0.48));
+          return lerp(0.67, 0.71, Math.pow(t, 1.3));
+        } else if (y < 0.62) {
+          const t = (y - (-0.02)) / (0.62 - (-0.02));
+          return lerp(0.71, 0.56, Math.pow(t, 1.05));
         } else {
-          const t = clamp((y - 0.68) / (0.96 - 0.68), 0, 1);
-          return 0.46 * Math.pow(Math.cos(t * Math.PI * 0.5), 0.66);
+          const t = clamp((y - 0.62) / (0.96 - 0.62), 0, 1);
+          return 0.56 * Math.pow(Math.cos(t * Math.PI * 0.5), 0.62);
         }
       }
 
       /**
-       * High-relief analytical 3D surface normal (nx, ny, nz) capturing cranial dome,
-       * sculptural brow ridge, deep orbital sockets, zygomatic prominence, sub-malar
-       * cheek planes, mouth barrel projection, and chin sphere.
+       * Asaro-plane 3D surface normal (nx, ny, nz) for a sculpted male head:
+       * flat front forehead breaking sharply at the temporal ridge into side planes,
+       * strong overhanging brow ridge, deep orbital sockets, prominent cheekbones,
+       * hollow buccal cheek planes, decisive jaw angle, mouth barrel, and strong chin.
        */
       function faceSurfaceNormal(x, y) {
         const hw = Math.max(0.08, headHalfWidthAt(y));
         const u = clamp(x / hw, -1, 1);
         const v = clamp(y / 0.96, -1, 1);
 
-        // Base sculptural egg/cylinder curvature
-        let nx = u * 0.88;
-        let ny = v * 0.36;
+        // Flat front face plane breaking sharply past |u| > 0.62 into side planes (Asaro planes!)
+        const sideBreak = smoothstep(0.55, 0.88, Math.abs(u));
+        let nx = u * 0.55 + Math.sign(u) * sideBreak * 0.55;
+        let ny = v * 0.28;
 
-        // Forehead frontal eminence & crown turn
-        if (y < -0.45) {
-          ny -= smoothstep(-0.45, -0.94, y) * 0.34;
+        // Forehead frontal plane & crown turn
+        if (y < -0.46) {
+          ny -= smoothstep(-0.46, -0.95, y) * 0.42;
         }
 
-        // Sculptural brow ridge overhang around y = -0.25
-        const browBand = Math.exp(-Math.pow((y + 0.25) / 0.10, 2)) * Math.exp(-Math.pow(x / 0.58, 2));
-        ny += browBand * 0.30 * Math.tanh((y + 0.26) * 14);
+        // Temporal ridge plane turn (turns flat front forehead into side temples)
+        const tempRidge = Math.exp(-Math.pow((y + 0.52) / 0.28, 2)) * smoothstep(0.36, 0.62, Math.abs(x));
+        nx += Math.sign(x) * tempRidge * 0.36;
 
-        // Recessed temple planes
-        const templeL = Math.exp(-(Math.pow((x + 0.59) / 0.14, 2) + Math.pow((y + 0.32) / 0.20, 2)));
-        const templeR = Math.exp(-(Math.pow((x - 0.59) / 0.14, 2) + Math.pow((y + 0.32) / 0.20, 2)));
-        nx += (templeR - templeL) * 0.28;
+        // Strong masculine brow ridge overhang & glabella dip around y = -0.22
+        const browRidge = Math.exp(-Math.pow((y + 0.22) / 0.085, 2)) * Math.exp(-Math.pow(x / 0.56, 2));
+        ny += browRidge * 0.44 * Math.tanh((y + 0.23) * 18);
 
-        // Deep concave orbital sockets framing both eyes
-        const orbL = Math.exp(-(Math.pow((x + REC_OX) / 0.21, 2) + Math.pow((y - REC_OY) / 0.14, 2)));
-        const orbR = Math.exp(-(Math.pow((x - REC_OX) / 0.21, 2) + Math.pow((y - REC_OY) / 0.14, 2)));
-        ny -= (orbL + orbR) * (y - REC_OY) * 0.95;
-        nx -= (orbL * (x + REC_OX) + orbR * (x - REC_OX)) * 0.55;
+        // Deeply recessed masculine orbital sockets
+        const orbL = Math.exp(-(Math.pow((x + REC_OX) / 0.20, 2) + Math.pow((y - REC_OY) / 0.13, 2)));
+        const orbR = Math.exp(-(Math.pow((x - REC_OX) / 0.20, 2) + Math.pow((y - REC_OY) / 0.13, 2)));
+        ny -= (orbL + orbR) * (y - REC_OY) * 1.15;
+        nx -= (orbL * (x + REC_OX) + orbR * (x - REC_OX)) * 0.65;
 
-        // Prominent sculptural cheekbones (zygomatic arch)
-        const cheekL = Math.exp(-(Math.pow((x + 0.44) / 0.19, 2) + Math.pow((y - 0.14) / 0.16, 2)));
-        const cheekR = Math.exp(-(Math.pow((x - 0.44) / 0.19, 2) + Math.pow((y - 0.14) / 0.16, 2)));
-        nx += (cheekR * (x - 0.35) + cheekL * (x + 0.35)) * 0.78;
-        ny += (cheekL + cheekR) * (y - 0.08) * 0.68;
+        // Strong angular cheekbones (zygomatic arch)
+        const cheekL = Math.exp(-(Math.pow((x + 0.46) / 0.17, 2) + Math.pow((y - 0.14) / 0.14, 2)));
+        const cheekR = Math.exp(-(Math.pow((x - 0.46) / 0.17, 2) + Math.pow((y - 0.14) / 0.14, 2)));
+        nx += (cheekR * (x - 0.34) + cheekL * (x + 0.34)) * 0.92;
+        ny += (cheekL + cheekR) * (y - 0.08) * 0.82;
 
-        // Sculpted sub-malar cheek hollow turning inward below cheekbones
-        const malarL = Math.exp(-(Math.pow((x + 0.42) / 0.17, 2) + Math.pow((y - 0.38) / 0.19, 2)));
-        const malarR = Math.exp(-(Math.pow((x - 0.42) / 0.17, 2) + Math.pow((y - 0.38) / 0.19, 2)));
-        nx += (malarR - malarL) * 0.24;
-        ny += (malarL + malarR) * 0.18;
+        // Masculine hollow buccal cheek plane sweeping toward jaw angle
+        const buccalL = Math.exp(-(Math.pow((x + 0.43) / 0.15, 2) + Math.pow((y - 0.40) / 0.18, 2)));
+        const buccalR = Math.exp(-(Math.pow((x - 0.43) / 0.15, 2) + Math.pow((y - 0.40) / 0.18, 2)));
+        nx += (buccalR - buccalL) * 0.34;
+        ny += (buccalL + buccalR) * 0.24;
 
-        // Orbicularis oris (mouth barrel) 3D forward cylinder around (0, 0.57)
-        const barrel = Math.exp(-(Math.pow(x / 0.28, 2) + Math.pow((y - 0.57) / 0.16, 2)));
-        nx += barrel * x * 0.55;
-        ny += barrel * (y - 0.55) * 0.72;
+        // Orbicularis oris (mouth barrel) 3D cylinder
+        const barrel = Math.exp(-(Math.pow(x / 0.27, 2) + Math.pow((y - 0.56) / 0.15, 2)));
+        nx += barrel * x * 0.62;
+        ny += barrel * (y - 0.54) * 0.78;
 
-        // Chin ball prominence & under-chin bevel
-        const chinBall = Math.exp(-(Math.pow(x / 0.18, 2) + Math.pow((y - 0.84) / 0.10, 2)));
-        nx += chinBall * x * 0.65;
-        ny += chinBall * (y - 0.81) * 0.85;
-        if (y > 0.68) {
-          ny += smoothstep(0.68, 0.96, y) * 0.54;
+        // Strong sculpted chin plane & jaw bevel
+        const chinBox = Math.exp(-(Math.pow(x / 0.22, 2) + Math.pow((y - 0.84) / 0.10, 2)));
+        nx += chinBox * x * 0.58;
+        ny += chinBox * (y - 0.80) * 0.92;
+        if (y > 0.66) {
+          ny += smoothstep(0.66, 0.95, y) * 0.58;
         }
 
         const len2 = nx * nx + ny * ny;
-        const nz = Math.sqrt(Math.max(0.06, 1.0 - Math.min(0.94, len2)));
+        const nz = Math.sqrt(Math.max(0.05, 1.0 - Math.min(0.95, len2)));
         const inv = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz);
         return [nx * inv, ny * inv, nz * inv];
       }
 
       function getLightVector() {
         const rad = (state.lightAngleDeg * Math.PI) / 180;
-        const lx = Math.sin(rad) * 0.82;
-        const ly = -0.46 - Math.cos(rad) * 0.10;
-        const lz = 0.56;
+        const lx = Math.sin(rad) * 0.84;
+        const ly = -0.48 - Math.cos(rad) * 0.10;
+        const lz = 0.52;
         const inv = 1 / Math.sqrt(lx * lx + ly * ly + lz * lz);
         return [lx * inv, ly * inv, lz * inv];
       }
 
-      // Balanced, natural gender-neutral almond eye
+      // Focused, intense deep-set masculine eye opening (narrower, heavier upper lid)
       function eyeUpperY(u) {
-        const arch = Math.pow(Math.max(0, 1 - u * u), 0.72);
-        const subtleLift = u > 0 ? 0.005 * Math.pow(u, 1.8) : 0;
-        return -0.092 * arch - 0.008 * Math.sin(u * Math.PI) - subtleLift;
+        const arch = Math.pow(Math.max(0, 1 - u * u), 0.76);
+        return -0.070 * arch - 0.006 * Math.sin(u * Math.PI);
       }
 
       function eyeLowerY(u) {
-        const bowl = Math.pow(Math.max(0, 1 - u * u), 0.84);
-        const subtleLift = u > 0 ? 0.004 * Math.pow(u, 1.8) : 0;
-        return 0.072 * bowl - subtleLift;
+        const bowl = Math.pow(Math.max(0, 1 - u * u), 0.86);
+        return 0.056 * bowl;
       }
 
       // =========================================================================
@@ -1099,94 +1100,96 @@
         }
 
         // =====================================================================
-        // STRIDE 1: 5-LEVEL REMBRANDT CHIAROSCURO & RELIEF (104x84 JAGGED GRID)
+        // STRIDE 1: 7-LEVEL ASARO-PLANE CHIAROSCURO & RELIEF (108x88 JAGGED GRID)
         // =====================================================================
-        const hatchRows = Math.round(104 * Math.sqrt(density));
-        const hatchCols = Math.round(84 * Math.sqrt(density));
+        const hatchRows = Math.round(108 * Math.sqrt(density));
+        const hatchCols = Math.round(88 * Math.sqrt(density));
         const shadowDir = lightVec[0] <= 0 ? 1 : -1;
 
         for (let r = 0; r < hatchRows; r++) {
-          const yBase = lerp(-0.91, 0.93, (r + 0.5) / hatchRows);
+          const yBase = lerp(-0.92, 0.93, (r + 0.5) / hatchRows);
           const hw = headHalfWidthAt(yBase);
           if (hw < 0.08) continue;
 
           for (let c = 0; c < hatchCols; c++) {
             const xBase = lerp(-hw * 0.95, hw * 0.95, (c + (r % 2) * 0.5 + 0.25) / hatchCols);
-            const x = xBase + rSigned() * 0.013;
+            const x = xBase + rSigned() * 0.012;
             const y = yBase + rSigned() * 0.012;
 
             const curHw = headHalfWidthAt(y);
             if (Math.abs(x) > curHw * 0.945) continue;
 
             // Preserve crisp luminous focal zones
-            if (inRecursivePortal(x, y, 1.52)) continue;
-            if (inRealEyeMask(x, y, 0.032)) continue;
-            if (Math.abs(x) < 0.082 && y > -0.09 && y < 0.30) continue;
-            if (Math.abs(x) < 0.250 && y > 0.485 && y < 0.680) continue;
-            if (Math.abs(x) > 0.09 && Math.abs(x) < 0.57 && y > -0.32 && y < -0.19) continue;
+            if (inRecursivePortal(x, y, 1.56)) continue;
+            if (inRealEyeMask(x, y, 0.025)) continue;
+            if (Math.abs(x) < 0.086 && y > -0.10 && y < 0.31) continue;
+            if (Math.abs(x) < 0.255 && y > 0.515 && y < 0.655) continue;
+            if (Math.abs(x) > 0.07 && Math.abs(x) < 0.58 && y > -0.285 && y < -0.185) continue;
 
             const nrm = faceSurfaceNormal(x, y);
             const ndotl = nrm[0] * lightVec[0] + nrm[1] * lightVec[1] + nrm[2] * lightVec[2];
 
-            // 1. Diffuse key-light falloff with rich halftone sensitivity
-            const diffuseShade = clamp((0.86 - ndotl) / 1.18, 0, 1);
+            // 1. Diffuse key-light falloff
+            const diffuseShade = clamp((0.88 - ndotl) / 1.15, 0, 1);
 
-            // 2. Sculptural Core Shadow Terminator (deepest turn where light grazes the cheek/temple!)
-            const terminator = Math.exp(-Math.pow((ndotl - 0.06) / 0.24, 2)) * 0.24;
+            // 2. Sculptural Core Shadow Terminator
+            const terminator = Math.exp(-Math.pow((ndotl - 0.04) / 0.22, 2)) * 0.28;
 
-            // 3. Classic Chiaroscuro Reflected Rim/Bounce Light along the far dark edge
+            // 3. Reflected Rim/Bounce Light along the far dark jaw/cheek edge
             const edgeRatio = Math.abs(x) / Math.max(0.1, curHw);
-            const bounceRim = smoothstep(0.76, 0.95, edgeRatio) * smoothstep(0.12, -0.40, ndotl) * 0.22;
+            const bounceRim = smoothstep(0.78, 0.96, edgeRatio) * smoothstep(0.10, -0.42, ndotl) * 0.24;
 
-            // 4. Dynamic Nose Cast Shadow falling onto the opposite cheek/nasolabial plane
-            const noseCastX = shadowDir * lerp(0.11, 0.22, clamp((y + 0.02) / 0.38, 0, 1));
-            const noseCast = (y > -0.02 && y < 0.42)
-              ? 0.28 * Math.exp(-(Math.pow((x - noseCastX) / 0.085, 2) + Math.pow((y - 0.24) / 0.14, 2))) * clamp(Math.abs(lightVec[0]) * 1.4, 0.35, 1.0)
+            // 4. Dynamic Nose Cast Shadow across the shadow-side cheek/nasolabial plane
+            const noseCastX = shadowDir * lerp(0.12, 0.24, clamp((y + 0.02) / 0.38, 0, 1));
+            const noseCast = (y > -0.02 && y < 0.44)
+              ? 0.34 * Math.exp(-(Math.pow((x - noseCastX) / 0.09, 2) + Math.pow((y - 0.25) / 0.14, 2))) * clamp(Math.abs(lightVec[0]) * 1.4, 0.40, 1.0)
               : 0;
 
-            // 5. Anatomical Ambient Occlusion Pockets (real sculptural depth!)
-            const crownTurn = 0.14 * smoothstep(-0.62, -0.92, y);
-            const templeHollow = 0.20 * (
-              Math.exp(-(Math.pow((x + 0.58) / 0.15, 2) + Math.pow((y + 0.32) / 0.20, 2))) +
-              Math.exp(-(Math.pow((x - 0.58) / 0.15, 2) + Math.pow((y + 0.32) / 0.20, 2)))
+            // 5. Real Male Anatomical Planes & Deep Ambient Occlusion Pockets
+            const crownTurn = 0.16 * smoothstep(-0.62, -0.93, y);
+            const glabellaDip = 0.24 * Math.exp(-(Math.pow(x / 0.085, 2) + Math.pow((y + 0.19) / 0.075, 2)));
+            const templeSide = 0.26 * (
+              Math.exp(-(Math.pow((x + 0.56) / 0.14, 2) + Math.pow((y + 0.40) / 0.24, 2))) +
+              Math.exp(-(Math.pow((x - 0.56) / 0.14, 2) + Math.pow((y + 0.40) / 0.24, 2)))
             );
-            const orbSocket = 0.24 * (
-              Math.exp(-(Math.pow((x + REC_OX) / 0.17, 2) + Math.pow((y - 0.04) / 0.075, 2))) +
-              Math.exp(-(Math.pow((x - REC_OX) / 0.17, 2) + Math.pow((y - 0.04) / 0.075, 2)))
+            const orbSocket = 0.32 * (
+              Math.exp(-(Math.pow((x + REC_OX) / 0.18, 2) + Math.pow((y - 0.03) / 0.08, 2))) +
+              Math.exp(-(Math.pow((x - REC_OX) / 0.18, 2) + Math.pow((y - 0.03) / 0.08, 2)))
             );
-            const underBrowAO = 0.26 * (
-              Math.exp(-(Math.pow((x + 0.31) / 0.20, 2) + Math.pow((y + 0.185) / 0.055, 2))) +
-              Math.exp(-(Math.pow((x - 0.31) / 0.20, 2) + Math.pow((y + 0.185) / 0.055, 2)))
+            const underBrowAO = 0.36 * (
+              Math.exp(-(Math.pow((x + 0.30) / 0.21, 2) + Math.pow((y + 0.155) / 0.055, 2))) +
+              Math.exp(-(Math.pow((x - 0.30) / 0.21, 2) + Math.pow((y + 0.155) / 0.055, 2)))
             );
-            const subMalarAO = 0.22 * (
-              Math.exp(-(Math.pow((x + 0.44) / 0.17, 2) + Math.pow((y - 0.36) / 0.20, 2))) +
-              Math.exp(-(Math.pow((x - 0.44) / 0.17, 2) + Math.pow((y - 0.36) / 0.20, 2)))
+            const buccalHollow = 0.28 * (
+              Math.exp(-(Math.pow((x + 0.44) / 0.16, 2) + Math.pow((y - 0.40) / 0.20, 2))) +
+              Math.exp(-(Math.pow((x - 0.44) / 0.16, 2) + Math.pow((y - 0.40) / 0.20, 2)))
             );
-            const nasalBridgeAO = 0.22 * (
-              Math.exp(-(Math.pow((x + 0.105) / 0.055, 2) + Math.pow((y + 0.08) / 0.13, 2))) +
-              Math.exp(-(Math.pow((x - 0.105) / 0.055, 2) + Math.pow((y + 0.08) / 0.13, 2)))
+            const nasalBridgeAO = 0.28 * (
+              Math.exp(-(Math.pow((x + 0.11) / 0.055, 2) + Math.pow((y + 0.06) / 0.13, 2))) +
+              Math.exp(-(Math.pow((x - 0.11) / 0.055, 2) + Math.pow((y + 0.06) / 0.13, 2)))
             );
-            const nasolabialAO = 0.13 * (
-              Math.exp(-(Math.pow((x + 0.22) / 0.075, 2) + Math.pow((y - 0.44) / 0.12, 2))) +
-              Math.exp(-(Math.pow((x - 0.22) / 0.075, 2) + Math.pow((y - 0.44) / 0.12, 2)))
+            const nasolabialAO = 0.18 * (
+              Math.exp(-(Math.pow((x + 0.23) / 0.075, 2) + Math.pow((y - 0.44) / 0.13, 2))) +
+              Math.exp(-(Math.pow((x - 0.23) / 0.075, 2) + Math.pow((y - 0.44) / 0.13, 2)))
             );
-            const mentoHollow = 0.16 * Math.exp(-(Math.pow(x / 0.14, 2) + Math.pow((y - 0.72) / 0.05, 2)));
-            const jawTurnAO = 0.18 * smoothstep(0.64, 0.94, y) * smoothstep(0.18, 0.52, Math.abs(x));
+            const mentoHollow = 0.34 * Math.exp(-(Math.pow(x / 0.16, 2) + Math.pow((y - 0.70) / 0.055, 2)));
+            const jawTurnAO = 0.24 * smoothstep(0.62, 0.94, y) * smoothstep(0.16, 0.56, Math.abs(x));
 
-            // Keep central specular highlights (forehead center, lit cheekbone crest, chin apex) sparkling!
-            const cheekCrestHi = Math.exp(-(Math.pow((x + shadowDir * 0.32) / 0.16, 2) + Math.pow((y - 0.12) / 0.13, 2))) * 0.22;
-            const foreheadHi = Math.exp(-(Math.pow((x + shadowDir * 0.14) / 0.22, 2) + Math.pow((y + 0.56) / 0.18, 2))) * 0.18;
-            const chinApexHi = Math.exp(-(Math.pow((x + shadowDir * 0.05) / 0.11, 2) + Math.pow((y - 0.84) / 0.07, 2))) * 0.20;
+            // Sparkling key highlights on forehead center, brow ridge, lit cheekbone crest, chin apex
+            const cheekCrestHi = Math.exp(-(Math.pow((x + shadowDir * 0.34) / 0.16, 2) + Math.pow((y - 0.13) / 0.12, 2))) * 0.26;
+            const foreheadHi = Math.exp(-(Math.pow((x + shadowDir * 0.14) / 0.22, 2) + Math.pow((y + 0.54) / 0.18, 2))) * 0.22;
+            const chinApexHi = Math.exp(-(Math.pow((x + shadowDir * 0.05) / 0.13, 2) + Math.pow((y - 0.84) / 0.07, 2))) * 0.24;
 
             const shade = clamp(
-              diffuseShade * 0.78 +
+              diffuseShade * 0.76 +
               terminator +
               noseCast +
               crownTurn +
-              templeHollow +
+              glabellaDip +
+              templeSide +
               orbSocket +
               underBrowAO +
-              subMalarAO +
+              buccalHollow +
               nasalBridgeAO +
               nasolabialAO +
               mentoHollow +
@@ -1199,116 +1202,124 @@
               1
             );
 
-            // Level 1: Pure untouched specular paper highlight
-            if (shade < 0.10) continue;
+            // Level 1: Untouched specular highlight
+            if (shade < 0.08) continue;
 
-            const toneT = smoothstep(0.10, 0.95, shade);
-            const prob = lerp(0.16, 0.96, Math.pow(toneT, 0.82));
+            const toneT = smoothstep(0.08, 0.96, shade);
+            const prob = lerp(0.16, 0.98, Math.pow(toneT, 0.80));
             if (rng() > prob) continue;
 
-            // Form-following contour direction curving organically along 3D facial planes
-            let angle = Math.atan2(nrm[0] * 0.52, -nrm[1] * 0.38 + 0.92);
+            let angle = Math.atan2(nrm[0] * 0.54, -nrm[1] * 0.38 + 0.90);
             angle += Math.sign(x) * 0.24 + (y > 0.62 ? Math.sign(x) * 0.28 : 0);
-            angle += rSigned() * 0.11 * soul;
+            angle += rSigned() * 0.10 * soul;
 
-            // Level 2 & 3: Delicate Halftones -> Form Shadow primary jagged strides
-            const len = lerp(0.007, 0.029, toneT) * (0.80 + rng() * 0.42);
+            // Level 2, 3, 4: Halftone -> Midtone -> Form Shadow jagged strides
+            const len = lerp(0.007, 0.030, toneT) * (0.80 + rng() * 0.42);
             const dx = Math.cos(angle) * len;
             const dy = Math.sin(angle) * len;
-            const w = lerp(0.0012, 0.0028, toneT);
-            const alpha = lerp(0.14, 0.58, Math.pow(toneT, 0.92));
+            const w = lerp(0.0012, 0.0029, toneT);
+            const alpha = lerp(0.14, 0.64, Math.pow(toneT, 0.90));
 
             pushJaggedSeg(x - dx * 0.5, y - dy * 0.5, x + dx * 0.5, y + dy * 0.5, w, alpha, 1, 2, 1.18);
 
-            // Level 4: Core Shadow Terminator crisp woven cross-hatching
-            const crossT = smoothstep(0.36, 0.74, shade);
-            if (crossT > 0.02 && rng() < crossT * 0.88 * density) {
+            // Level 5: Core Shadow Terminator woven cross-hatching
+            const crossT = smoothstep(0.32, 0.68, shade);
+            if (crossT > 0.02 && rng() < crossT * 0.90 * density) {
               const ca = angle + (x >= 0 ? -0.64 : 0.64) + rSigned() * 0.10;
               const cl = len * lerp(0.64, 0.86, crossT);
               const cdx = Math.cos(ca) * cl;
               const cdy = Math.sin(ca) * cl;
               const cx0 = x + rSigned() * 0.009;
               const cy0 = y + rSigned() * 0.009;
-              pushJaggedSeg(cx0 - cdx * 0.5, cy0 - cdy * 0.5, cx0 + cdx * 0.5, cy0 + cdy * 0.5, w * 0.88, alpha * lerp(0.46, 0.80, crossT), 1, 2, 1.18);
+              pushJaggedSeg(cx0 - cdx * 0.5, cy0 - cdy * 0.5, cx0 + cdx * 0.5, cy0 + cdy * 0.5, w * 0.90, alpha * lerp(0.48, 0.82, crossT), 1, 2, 1.18);
             }
 
-            // Level 5: Deepest AO & Core Terminator velvety third-pass engraving accents
-            const coreT = smoothstep(0.64, 0.94, shade);
-            if (coreT > 0.04 && rng() < coreT * 0.84 * density) {
-              const ta = angle + (x >= 0 ? 0.52 : -0.52) + rSigned() * 0.10;
-              const tl = len * 0.62;
+            // Level 6: Deep Shadow triple-weave engraving
+            const deepT = smoothstep(0.58, 0.86, shade);
+            if (deepT > 0.04 && rng() < deepT * 0.86 * density) {
+              const ta = angle + (x >= 0 ? 0.54 : -0.54) + rSigned() * 0.10;
+              const tl = len * 0.64;
               const tdx = Math.cos(ta) * tl;
               const tdy = Math.sin(ta) * tl;
               const tx0 = x + rSigned() * 0.008;
               const ty0 = y + rSigned() * 0.008;
-              pushJaggedSeg(tx0 - tdx * 0.5, ty0 - tdy * 0.5, tx0 + tdx * 0.5, ty0 + tdy * 0.5, w * 0.84, clamp(alpha * 0.82 * coreT + 0.14, 0.18, 0.84), 1, 2, 1.18);
+              pushJaggedSeg(tx0 - tdx * 0.5, ty0 - tdy * 0.5, tx0 + tdx * 0.5, ty0 + tdy * 0.5, w * 0.86, clamp(alpha * 0.86 * deepT + 0.16, 0.20, 0.86), 1, 2, 1.18);
+            }
+
+            // Level 7: Pitch-dark Ambient Occlusion crevice accents
+            const aoT = smoothstep(0.78, 0.98, shade);
+            if (aoT > 0.05 && rng() < aoT * 0.82 * density) {
+              const aa = angle + Math.PI * 0.5 + rSigned() * 0.16;
+              const al = len * 0.48;
+              const adx = Math.cos(aa) * al;
+              const ady = Math.sin(aa) * al;
+              pushJaggedSeg(x - adx * 0.5, y - ady * 0.5, x + adx * 0.5, y + ady * 0.5, w * 0.95, clamp(0.55 + aoT * 0.40, 0.55, 0.96), 1, 2, 1.15);
             }
           }
         }
 
         // =====================================================================
-        // STRIDE 2: NATURAL SCULPTED GENDER-NEUTRAL EYEBROWS (JAGGED STRIDES)
+        // STRIDE 2: STRONG LOW MASCULINE EYEBROWS & ORBITAL OVERHANG
         // =====================================================================
         for (const side of [-1, 1]) {
-          const p0 = [side * 0.102, -0.228];
-          const p1 = [side * 0.255, -0.284];
-          const p2 = [side * 0.425, -0.286];
-          const p3 = [side * 0.555, -0.232];
+          // Strong, lower, straighter masculine brow framing the eye socket closely
+          const p0 = [side * 0.088, -0.218];
+          const p1 = [side * 0.245, -0.250];
+          const p2 = [side * 0.435, -0.252];
+          const p3 = [side * 0.560, -0.216];
 
-          // Broken jagged calligraphic base strokes
-          for (let pass = 0; pass < 4; pass++) {
+          for (let pass = 0; pass < 5; pass++) {
             const pts = [];
             const segs = 16;
-            const yShift = (pass - 1.5) * 0.0068 + rSigned() * 0.003 * soul;
-            const archBoost = pass === 1 ? -0.007 : 0;
+            const yShift = (pass - 2.0) * 0.0082 + rSigned() * 0.003 * soul;
+            const archBoost = pass === 1 ? -0.006 : 0;
             for (let i = 0; i <= segs; i++) {
               const t = i / segs;
               const pt = cubicPt(p0, p1, p2, p3, t);
-              const taper = 1 - Math.pow(t, 1.5) * 0.55;
+              const taper = 1 - Math.pow(t, 1.8) * 0.45;
               const env = Math.sin(t * Math.PI);
               pts.push([
                 pt[0] + rSigned() * 0.004 * soul,
                 pt[1] + yShift * taper + archBoost * env + rSigned() * 0.003 * soul
               ]);
             }
-            const w = pass === 0 ? 0.0076 : 0.0046;
-            const alpha = pass === 0 ? 0.88 : 0.58;
-            pushJaggedCurve(pts, w, alpha, 2, pass === 0 ? 0 : 1, 1.15);
+            const w = pass < 2 ? 0.0092 : 0.0054;
+            const alpha = pass < 2 ? 0.92 : 0.62;
+            pushJaggedCurve(pts, w, alpha, 2, pass < 2 ? 0 : 1, 1.15);
           }
 
-          // Fine natural jagged brow hairs
-          const hairCount = Math.round(195 * density);
+          const hairCount = Math.round(220 * density);
           for (let i = 0; i < hairCount; i++) {
-            const t = Math.pow(rng(), 0.88);
+            const t = Math.pow(rng(), 0.92);
             const pt = cubicPt(p0, p1, p2, p3, t);
             const ptNext = cubicPt(p0, p1, p2, p3, Math.min(1, t + 0.04));
             const tangAng = Math.atan2(ptNext[1] - pt[1], ptNext[0] - pt[0]);
 
-            const thick = (0.018 * (1 - t * 0.62) + 0.005 * Math.sin(t * Math.PI));
+            const thick = (0.023 * (1 - t * 0.48) + 0.006 * Math.sin(t * Math.PI));
             const spreadY = rSigned() * thick;
-            const hairAngle = tangAng + side * lerp(-0.56, 0.16, t) + rSigned() * 0.16 * soul;
-            const hairLen = (0.015 + rng() * 0.028) * (1 - t * 0.25);
+            const hairAngle = tangAng + side * lerp(-0.52, 0.18, t) + rSigned() * 0.18 * soul;
+            const hairLen = (0.017 + rng() * 0.030) * (1 - t * 0.20);
 
-            const sx = pt[0] + rSigned() * 0.008;
+            const sx = pt[0] + rSigned() * 0.009;
             const sy = pt[1] + spreadY;
             const ex = sx + Math.cos(hairAngle) * hairLen;
             const ey = sy + Math.sin(hairAngle) * hairLen;
             const cx = (sx + ex) * 0.5;
             const cy = (sy + ey) * 0.5 - 0.004;
 
-            pushJaggedQuad(sx, sy, cx, cy, ex, ey, 0.0021 + rng() * 0.0020, 0.54 + rng() * 0.36, 2, 1, 1.1);
+            pushJaggedQuad(sx, sy, cx, cy, ex, ey, 0.0024 + rng() * 0.0022, 0.58 + rng() * 0.36, 2, 1, 1.15);
           }
 
-          // Tight under-brow orbital shadow strides
-          const browShadowCount = Math.round(36 * density);
+          // Deep under-brow orbital overhang shadow
+          const browShadowCount = Math.round(42 * density);
           for (let i = 0; i < browShadowCount; i++) {
-            const t = lerp(0.14, 0.90, rng());
+            const t = lerp(0.10, 0.92, rng());
             const pt = cubicPt(p0, p1, p2, p3, t);
             const sx = pt[0] + rSigned() * 0.010;
-            const sy = pt[1] + 0.006 + rng() * 0.014;
+            const sy = pt[1] + 0.008 + rng() * 0.016;
             const ang = Math.PI * 0.48 + side * 0.22 + rSigned() * 0.14;
-            const len = 0.008 + rng() * 0.012;
-            pushJaggedSeg(sx, sy, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len, 0.0016 + rng() * 0.0011, 0.26 + rng() * 0.22, 2, 2, 1.1);
+            const len = 0.009 + rng() * 0.014;
+            pushJaggedSeg(sx, sy, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len, 0.0018 + rng() * 0.0012, 0.32 + rng() * 0.26, 2, 2, 1.15);
           }
         }
 
@@ -1425,140 +1436,134 @@
         }
 
         // =====================================================================
-        // STRIDE 4: SCULPTED FEMININE LIPS / MOUTH (JAGGED CONTOUR & VOLUME)
+        // STRIDE 4: REALISTIC SCULPTED MALE MOUTH (NO LIPSTICK OUTLINE!)
         // =====================================================================
-        const lipHW = 0.235;
+        const lipHW = 0.245;
         function upperLipTopY(x) {
           const ax = Math.abs(x) / lipHW;
-          if (ax >= 1) return 0.568;
-          // Distinct graceful Cupid's bow peaks at |x| ≈ 0.068
-          const bow = Math.exp(-Math.pow((Math.abs(x) - 0.068) / 0.052, 2));
+          if (ax >= 1) return 0.574;
+          const bow = Math.exp(-Math.pow((Math.abs(x) - 0.062) / 0.055, 2));
           const centerDip = Math.exp(-Math.pow(x / 0.036, 2));
-          return lerp(0.518, 0.568, Math.pow(ax, 1.45)) - 0.022 * bow + 0.011 * centerDip;
+          return lerp(0.530, 0.574, Math.pow(ax, 1.35)) - 0.014 * bow + 0.008 * centerDip;
         }
 
         function lipPartY(x) {
           const ax = Math.abs(x) / lipHW;
-          if (ax >= 1) return 0.568;
-          const centerCup = Math.exp(-Math.pow(x / 0.048, 2)) * 0.008;
-          const sideArch = Math.exp(-Math.pow((Math.abs(x) - 0.095) / 0.055, 2)) * 0.005;
-          // Softly upturned feminine corners
-          const cornerLift = Math.pow(ax, 2.8) * 0.007;
-          return 0.573 + centerCup - sideArch - cornerLift;
+          if (ax >= 1) return 0.574;
+          const centerCup = Math.exp(-Math.pow(x / 0.055, 2)) * 0.007;
+          const sideArch = Math.exp(-Math.pow((Math.abs(x) - 0.10) / 0.060, 2)) * 0.004;
+          return 0.574 + centerCup - sideArch;
         }
 
         function lowerLipBotY(x) {
-          const ax = Math.abs(x) / (lipHW * 0.96);
-          if (ax >= 1) return 0.568;
-          const plump = Math.pow(Math.max(0, 1 - ax * ax), 0.72);
-          return 0.570 + 0.092 * plump;
+          const ax = Math.abs(x) / (lipHW * 0.92);
+          if (ax >= 1) return 0.574;
+          const plump = Math.pow(Math.max(0, 1 - ax * ax), 0.78);
+          return 0.574 + 0.072 * plump;
         }
 
-        // 1. Delicate broken jagged Cupid's-bow upper border & shadowed lower-lip cradle
-        for (let pass = 0; pass < 3; pass++) {
-          const upPts = [];
+        // 1. Expressive dark mouth parting line (the true focal anchor of a realistic male mouth!)
+        for (let pass = 0; pass < 4; pass++) {
           const partPts = [];
-          const loPts = [];
           const steps = 26;
           for (let i = 0; i <= steps; i++) {
             const x = lerp(-lipHW, lipHW, i / steps);
-            const ax = Math.abs(x) / lipHW;
-            upPts.push([x + rSigned() * 0.003 * soul, upperLipTopY(x) + rSigned() * 0.003 * soul + pass * 0.002]);
-            partPts.push([x + rSigned() * 0.0025 * soul, lipPartY(x) + rSigned() * 0.0025 * soul + (pass - 1) * 0.0018]);
-            // Lower vermilion border sits strongest beneath the central swell
-            if (ax < 0.78) {
-              loPts.push([x + rSigned() * 0.003 * soul, lowerLipBotY(x) + rSigned() * 0.003 * soul - pass * 0.002]);
-            }
+            partPts.push([x + rSigned() * 0.0025 * soul, lipPartY(x) + rSigned() * 0.0025 * soul + (pass - 1.5) * 0.0016]);
           }
-          pushJaggedCurve(upPts, pass === 0 ? 0.0052 : 0.0032, pass === 0 ? 0.78 : 0.44, 4, pass === 0 ? 0 : 1, 1.1);
-          pushJaggedCurve(partPts, pass === 0 ? 0.0086 : 0.0046, pass === 0 ? 0.94 : 0.62, 4, pass === 0 ? 0 : 1, 1.05);
-          if (loPts.length > 2) {
-            pushJaggedCurve(loPts, pass === 0 ? 0.0048 : 0.0028, pass === 0 ? 0.66 : 0.36, 4, 1, 1.15);
-          }
+          pushJaggedCurve(partPts, pass === 0 ? 0.0092 : 0.0046, pass === 0 ? 0.96 : 0.62, 4, pass === 0 ? 0 : 1, 1.05);
         }
 
-        // Expressive dark mouth-corner dimples
+        // Only a whisper-faint broken Cupid's-bow suggestion at the center philtrum (no heavy outline!)
+        {
+          const bowPts = [];
+          for (let i = 0; i <= 10; i++) {
+            const x = lerp(-0.085, 0.085, i / 10);
+            bowPts.push([x + rSigned() * 0.002 * soul, upperLipTopY(x) + rSigned() * 0.002 * soul]);
+          }
+          pushJaggedCurve(bowPts, 0.0026, 0.40, 4, 1, 1.1);
+        }
+
+        // Deep dark mouth-corner pockets
         for (const side of [-1, 1]) {
-          for (let i = 0; i < 6; i++) {
-            const cx = side * (lipHW - 0.008 + rSigned() * 0.012);
-            const cy = 0.568 + rSigned() * 0.008;
-            pushJaggedSeg(cx - 0.010, cy + 0.002, cx + 0.010, cy - 0.004, 0.0030, 0.62, 4, 1, 1.1);
+          for (let i = 0; i < 9; i++) {
+            const cx = side * (lipHW - 0.006 + rSigned() * 0.014);
+            const cy = 0.574 + rSigned() * 0.009;
+            pushJaggedSeg(cx - 0.011, cy + 0.002, cx + 0.011, cy - 0.003, 0.0032, 0.68, 4, 1, 1.1);
           }
         }
 
-        // 2. Upper lip vertical-contour jagged tonal strides (upper lip planes angle away from top light)
-        const upperLipStrokes = Math.round(220 * density);
+        // 2. Upper lip plane shading (angled downward into shadow — pure shading, no outline!)
+        const upperLipStrokes = Math.round(210 * density);
         for (let i = 0; i < upperLipStrokes; i++) {
-          const x = rSigned() * (lipHW * 0.96);
+          const x = rSigned() * (lipHW * 0.95);
           const topY = upperLipTopY(x);
           const botY = lipPartY(x);
-          if (botY <= topY + 0.004) continue;
+          if (botY <= topY + 0.003) continue;
           const uY = rng();
-          const y0 = lerp(topY + 0.002, botY - 0.002, uY * 0.55);
-          const y1 = Math.min(botY - 0.001, y0 + 0.012 + rng() * 0.018);
-          const tilt = (x / lipHW) * 0.32 + rSigned() * 0.14 * soul;
+          const y0 = lerp(topY + 0.002, botY - 0.002, uY * 0.52);
+          const y1 = Math.min(botY - 0.001, y0 + 0.010 + rng() * 0.016);
+          const tilt = (x / lipHW) * 0.30 + rSigned() * 0.14 * soul;
           const dx = Math.sin(tilt) * (y1 - y0);
           const midShade = 1 - Math.abs(x / lipHW) * 0.25;
           pushJaggedSeg(
             x - dx * 0.4, y0,
             x + dx * 0.6, y1,
-            0.0017 + rng() * 0.0015,
-            (0.42 + rng() * 0.34) * midShade,
+            0.0016 + rng() * 0.0013,
+            (0.38 + rng() * 0.34) * midShade,
             4,
             1,
             1.15
           );
         }
 
-        // 3. Lower lip plump curved contour strides preserving specular highlight swell
+        // 3. Lower lip subtle volume (NO heavy bottom outline — defined by light & shadow below!)
         const lightSide = lightVec[0] >= 0 ? 1 : -1;
-        const lowerLipStrokes = Math.round(240 * density);
+        const lowerLipStrokes = Math.round(130 * density);
         for (let i = 0; i < lowerLipStrokes; i++) {
-          const x = rSigned() * (lipHW * 0.92);
+          const x = rSigned() * (lipHW * 0.88);
           const topY = lipPartY(x);
           const botY = lowerLipBotY(x);
-          if (botY <= topY + 0.006) continue;
+          if (botY <= topY + 0.005) continue;
 
           const uY = rng();
           const y = lerp(topY, botY, uY);
-          // Preserve a luminous specular highlight across the upper-center lower lip swell!
-          const hiDist = Math.hypot((x - lightSide * 0.025) / 0.095, (uY - 0.36) / 0.26);
-          if (hiDist < 1.0 && rng() < (1 - hiDist * 0.65) * 0.88) continue;
+          const hiDist = Math.hypot((x - lightSide * 0.025) / 0.115, (uY - 0.42) / 0.36);
+          if (hiDist < 1.0 && rng() < (1 - hiDist * 0.55) * 0.92) continue;
 
-          const len = 0.010 + rng() * 0.018;
-          const tilt = (x / lipHW) * 0.38 + rSigned() * 0.14 * soul;
+          const len = 0.009 + rng() * 0.014;
+          const tilt = (x / lipHW) * 0.35 + rSigned() * 0.14 * soul;
           const dx = Math.sin(tilt) * len;
           const dy = Math.cos(tilt) * len;
-          const edgeBoost = smoothstep(0.45, 0.98, uY) * 0.32 + 0.68;
           pushJaggedSeg(
             x - dx * 0.45, y - dy * 0.45,
             x + dx * 0.55, y + dy * 0.55,
-            (0.0017 + rng() * 0.0015) * edgeBoost,
-            (0.36 + rng() * 0.36) * edgeBoost,
+            0.0015 + rng() * 0.0012,
+            0.26 + rng() * 0.26,
             4,
             1,
             1.15
           );
         }
 
-        // 4. Soft crescent mentolabial shadow beneath lower lip
-        const mentoCount = Math.round(48 * density);
+        // 4. Bold sculptural mentolabial cast shadow directly beneath the lower lip
+        const mentoCount = Math.round(95 * density);
         for (let i = 0; i < mentoCount; i++) {
-          const x = rSigned() * 0.14;
-          const ax = Math.abs(x) / 0.14;
-          const y = 0.682 + (1 - ax * ax) * 0.018 + rng() * 0.028;
-          const len = 0.011 + rng() * 0.018;
-          pushJaggedSeg(x - len * 0.5, y, x + len * 0.5, y + rSigned() * 0.005, 0.0017 + rng() * 0.0012, 0.30 + rng() * 0.24, 4, 2, 1.15);
+          const x = rSigned() * 0.165;
+          const ax = Math.abs(x) / 0.165;
+          const y = 0.652 + (1 - ax * ax) * 0.016 + rng() * 0.040;
+          const len = 0.013 + rng() * 0.022;
+          const core = 1 - ax * 0.55;
+          pushJaggedSeg(x - len * 0.5, y, x + len * 0.5, y + rSigned() * 0.005, (0.0018 + rng() * 0.0016) * core, (0.42 + rng() * 0.36) * core, 4, 1, 1.15);
         }
 
         // =====================================================================
-        // STRIDE 5: LUMINOUS GENDER-NEUTRAL ALMOND EYE & CATCHLIGHT
+        // STRIDE 5: DEEP-SET INTENSE MASCULINE EYE (HOODED LID + TUCKED IRIS)
         // =====================================================================
         const ex0 = eyeSide * REC_OX;
         const ey0 = REC_OY;
-        const eyeRX = 0.156;
+        const eyeRX = 0.154;
 
-        // 1. Multi-pass jagged almond upper & lower eyelids (natural, no makeup wing)
+        // 1. Strong hooded upper & lower eyelids
         for (let pass = 0; pass < 4; pass++) {
           const upPts = [];
           const loPts = [];
@@ -1571,7 +1576,7 @@
             const env = Math.sin((i / segs) * Math.PI);
             upPts.push([
               lx + rSigned() * 0.0022 * soul,
-              uy + (pass === 0 ? 0 : -pass * 0.0020 * env) + rSigned() * 0.002 * soul
+              uy + (pass === 0 ? 0 : -pass * 0.0022 * env) + rSigned() * 0.002 * soul
             ]);
             if (pass < 3) {
               loPts.push([
@@ -1580,59 +1585,56 @@
               ]);
             }
           }
-          pushJaggedCurve(upPts, pass === 0 ? 0.0080 : 0.0038, pass === 0 ? 0.96 : 0.62, 5, pass === 0 ? 0 : 1, 1.0);
+          pushJaggedCurve(upPts, pass === 0 ? 0.0086 : 0.0040, pass === 0 ? 0.96 : 0.64, 5, pass === 0 ? 0 : 1, 1.0);
           if (loPts.length > 0) {
-            pushJaggedCurve(loPts, pass === 0 ? 0.0040 : 0.0022, pass === 0 ? 0.74 : 0.42, 5, pass === 0 ? 0 : 1, 1.0);
+            pushJaggedCurve(loPts, pass === 0 ? 0.0042 : 0.0022, pass === 0 ? 0.72 : 0.40, 5, pass === 0 ? 0 : 1, 1.0);
           }
         }
 
-        // Natural upper-eyelid crease fold
+        // Low hooded upper-eyelid fold + subtle lower palpebral crease beneath eye
         {
           const creasePts = [];
+          const lowerBagPts = [];
           for (let i = 0; i <= 18; i++) {
-            const u = lerp(-0.88, 0.88, i / 18);
+            const u = lerp(-0.90, 0.92, i / 18);
             const lx = ex0 + u * eyeRX;
-            const uy = ey0 + eyeUpperY(u * eyeSide) * 1.24 - 0.018;
+            const uy = ey0 + eyeUpperY(u * eyeSide) * 1.18 - 0.015;
             creasePts.push([lx, uy + rSigned() * 0.0018 * soul]);
+            const by = ey0 + eyeLowerY(u * eyeSide) * 1.25 + 0.022;
+            lowerBagPts.push([lx, by + rSigned() * 0.0018 * soul]);
           }
-          pushJaggedCurve(creasePts, 0.0032, 0.56, 5, 1, 1.0);
+          pushJaggedCurve(creasePts, 0.0038, 0.64, 5, 1, 1.05);
+          pushJaggedCurve(lowerBagPts, 0.0022, 0.36, 5, 2, 1.1);
         }
 
-        // Upper-lid cast shadow strides across top of sclera & iris
-        const lidShadowCount = Math.round(28 * density);
+        // Deep upper-lid cast shadow across upper sclera & iris
+        const lidShadowCount = Math.round(32 * density);
         for (let i = 0; i < lidShadowCount; i++) {
-          const u = lerp(-0.78, 0.78, (i + 0.5) / lidShadowCount);
+          const u = lerp(-0.80, 0.80, (i + 0.5) / lidShadowCount);
           const lx = ex0 + u * eyeRX;
           const uy = ey0 + eyeUpperY(u * eyeSide);
-          const len = 0.010 + rng() * 0.012;
-          pushJaggedSeg(lx, uy + 0.001, lx + rSigned() * 0.003, uy + len, 0.0016 + rng() * 0.0010, 0.34 + rng() * 0.22, 5, 2, 1.0);
+          const len = 0.011 + rng() * 0.013;
+          pushJaggedSeg(lx, uy + 0.001, lx + rSigned() * 0.003, uy + len, 0.0018 + rng() * 0.0010, 0.38 + rng() * 0.24, 5, 2, 1.0);
         }
 
-        // Natural balanced curved jagged eyelashes
-        const lashCount = Math.round(68 * density);
+        // Tight, subtle realistic masculine eyelashes (short, crisp, zero spiky flair)
+        const lashCount = Math.round(38 * density);
         for (let i = 0; i < lashCount; i++) {
-          const isUpper = i < lashCount * 0.72;
-          const u = lerp(-0.86, 0.88, rng());
+          const isUpper = i < lashCount * 0.78;
+          const u = lerp(-0.84, 0.86, rng());
           const lx = ex0 + u * eyeRX;
           const uSide = u * eyeSide;
           const ly = ey0 + (isUpper ? eyeUpperY(uSide) : eyeLowerY(uSide));
-          const outerBoost = smoothstep(-0.2, 0.90, uSide);
-          const clump = Math.sin(u * 15) * 0.07;
-          const ang = (isUpper ? -Math.PI * 0.5 : Math.PI * 0.5) + u * 0.52 + clump + rSigned() * 0.12;
-          const len = isUpper
-            ? (0.011 + 0.011 * outerBoost + rng() * 0.010)
-            : (0.006 + 0.004 * outerBoost + rng() * 0.005);
-          const ex = lx + Math.cos(ang) * len;
-          const ey = ly + Math.sin(ang) * len;
-          const cx = (lx + ex) * 0.5 + u * 0.004;
-          const cy = (ly + ey) * 0.5 + (isUpper ? -0.002 : 0.002);
-          pushJaggedQuad(
-            lx, ly, cx, cy, ex, ey,
-            isUpper ? (0.0019 + rng() * 0.0012) : (0.0014 + rng() * 0.0008),
-            isUpper ? (0.64 + rng() * 0.24) : (0.40 + rng() * 0.18),
+          const ang = (isUpper ? -Math.PI * 0.5 : Math.PI * 0.5) + u * 0.44 + rSigned() * 0.12;
+          const len = isUpper ? (0.007 + rng() * 0.007) : (0.004 + rng() * 0.004);
+          pushJaggedSeg(
+            lx, ly,
+            lx + Math.cos(ang) * len, ly + Math.sin(ang) * len,
+            isUpper ? 0.0018 : 0.0013,
+            isUpper ? 0.58 : 0.34,
             5,
             1,
-            0.95
+            0.9
           );
         }
 
@@ -1655,10 +1657,10 @@
           }
         }
 
-        // 2. Luminous Iris, Collarette Ring, Radial Jagged Fibers, Pupil & Dual Catchlight
+        // 2. Iris tucked naturally slightly under upper eyelid (authentic human gaze, never startled!)
         const irisCX = ex0 + eyeSide * 0.004;
-        const irisCY = ey0 - 0.005;
-        const irisR = 0.068;
+        const irisCY = ey0 - 0.012;
+        const irisR = 0.062;
 
         const catchX = irisCX + clamp(lightVec[0], -0.6, 0.6) * 0.036;
         const catchY = irisCY - 0.024;
@@ -2028,7 +2030,7 @@
           if (!levelData) continue;
 
           const lvlScreenScale = tr.scale * worldScale;
-          if (lvlScreenScale < 0.15) {
+          if (lvlScreenScale < 0.06) {
             culledCount += levelData.strokes.length;
             continue;
           }
@@ -2047,9 +2049,9 @@
             continue;
           }
 
-          // Smooth sub-pixel paper mask fade (100% solid for all visible nested levels down to <1px)
+          // Smooth sub-pixel paper mask fade (100% solid 5-6+ levels deep down to sub-pixel)
           if (li > 0) {
-            const maskAlpha = smoothstep(0.18, 0.65, lvlScreenScale);
+            const maskAlpha = smoothstep(0.08, 0.45, lvlScreenScale);
             if (maskAlpha > 0.01) {
               targetCtx.save();
               targetCtx.globalAlpha = maskAlpha;
@@ -2067,10 +2069,10 @@
             }
           }
 
-          // Full-opacity rendering 4+ levels deep: transitions only occur at sub-pixel scale (<1px)
-          const tier0Vis = smoothstep(0.15, 0.55, lvlScreenScale);
-          const tier1Vis = smoothstep(0.30, 1.10, lvlScreenScale);
-          const tier2Vis = smoothstep(0.90, 3.00, lvlScreenScale);
+          // Full-opacity rendering 6+ levels deep: transitions only occur far below 1px
+          const tier0Vis = smoothstep(0.06, 0.35, lvlScreenScale);
+          const tier1Vis = smoothstep(0.18, 0.85, lvlScreenScale);
+          const tier2Vis = smoothstep(0.55, 2.20, lvlScreenScale);
           const tierAlpha = [tier0Vis, tier1Vis, tier2Vis];
 
           const minPxW = isExport ? 0.90 : Math.min(0.48, Math.max(0.20, lvlScreenScale * 0.012));
